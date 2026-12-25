@@ -275,6 +275,7 @@ dialog::backdrop{background:var(--scrim)}
 .paper .r{text-align:right}
 .paper .bl{display:inline-block;min-width:90px;height:1.15em;border-bottom:1px solid var(--ink);background:var(--warn-l);vertical-align:text-bottom}
 .paper .hand{display:inline-block;min-width:140px;height:1.15em;border-bottom:1px solid var(--ink);vertical-align:text-bottom}
+.paper .hand.lg{min-width:min(190px,60%)}
 .paper .ln{padding:7px 0;border-bottom:1px solid var(--line)}
 .paper .ln span{font-weight:600}
 .paper .ln em{display:block;font-style:normal;color:var(--sub);font-size:.94em}
@@ -416,7 +417,7 @@ const STEPS = [
    {t:'시차와 방학 확인하기', d:'겹치는 수업 시간이 없으면 영상과 글로 주고받아요.', go:['partner/country','나라와 시차 보기']},
    {t:'두 선생님이 30분 동안 화상 회의하기', d:'주제, 일정, 플랫폼, 개인정보 규칙을 정해요.', go:['docs/meeting','사전 회의 대본']},
    {t:'계획서 완성하기', d:'계획서로 결재를 받고, 파트너에게는 영어 요약을 보내요.', go:['docs/plan','교류 계획서 쓰기']},
- ]},
+ ], more:'두 학교가 협약을 맺거나 방문을 계획한다면 <a href="#docs/mou">교류 협약서</a>와 <a href="#docs/invite">초청장</a> 양식을 써 보세요.'},
  {id:'safety', t:'동의받고 안전 챙기기', d:'동의를 받고 학생들과 약속을 정해요.', when:'2~3주 전', items:[
    {t:'동의서 받기', d:'자료가 해외 학교로 가는 내용이 꼭 들어가야 해요.', go:['docs/consent','동의서 쓰기']},
    {t:'동의하지 않은 학생의 참여 방법 정하기', d:'자료는 보내지 않고, 받은 자료를 보고 이야기하는 교실 안 활동으로 함께해요.'},
@@ -434,7 +435,7 @@ const STEPS = [
    {t:'결과 보고서 쓰기', go:['docs/report','결과 보고서 틀']},
    {t:'공유한 학생 자료 지우기', d:'동의서에 적은 보관 기간을 지켜 주세요.'},
    {hi:1, t:'학교생활기록부 기재요령 확인하기', d:'적을 수 있는 내용은 해마다 달라질 수 있어요. 그해 기재요령을 먼저 봐 주세요.'},
- ]},
+ ], more:'이 학교와 오래 이어 가거나 다음에 직접 만날 계획이라면 <a href="#docs/mou">교류 협약서</a>와 <a href="#docs/invite">초청장</a>도 써 보세요.'},
 ];
 
 /* ---------- 파트너 ---------- */
@@ -1318,6 +1319,8 @@ const PHRASES = [
 /* ---------- 서류 ----------
    fields 가 있으면 빈칸을 채우는 양식, 없으면 그대로 쓰는 틀. doc(v)가 문서 모양을 만듭니다. */
 const G = (h, ...f) => ({h, f});
+/* 초청장에서 비용을 내는 곳: [영어, 우리말, 고르는 칸에 보이는 말] */
+const PAYER = {us:['Inviting school','초청 학교','우리 학교'], them:['Partner school','파트너 학교','파트너 학교'], self:['Participants','참가자','참가자 본인'], both:['Shared by both schools as agreed separately','따로 합의한 대로 두 학교 분담','두 학교가 나누어']};
 const DOCS = [
  {id:'consent', t:'학부모 동의서', th:'학생·학부모 동의서', d:'개인정보 수집, 해외 학교 제공, 사진과 영상 활용 동의', size:'9.5pt', groups:[
    G('우리 학교',['school','학교','예: ○○초등학교'],['klass','학년과 반','예: 5학년 2반'],['teacher','담당 교사','교사 이름'],['due','회신 기한','예: 3월 12일']),
@@ -1395,6 +1398,43 @@ const DOCS = [
    <h4>1. 활동</h4><table><tr><th style="width:8%">순서</th><th style="width:18%">차시·날짜</th><th style="width:37%">우리 반</th><th>파트너 학급</th></tr>${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.d)}</td><td>${esc(r.a)}</td><td>${esc(r.b)}</td></tr>`).join('')}</table>
    <h4>2. 학생들의 말과 변화</h4><p style="height:5em"></p><h4>3. 성취기준과 평가</h4><p style="height:4em"></p><h4>4. 잘된 점과 다음에 바꿀 점</h4><p style="height:4em"></p>
    <h4>5. 자료 정리</h4><p>□ 공유한 학생 자료를 삭제했다&emsp;□ 파트너 학교에 삭제를 요청했다</p>`; }},
+ {id:'invite', x:1, t:'초청장', d:'파트너 학교의 학생과 교사를 우리 학교로 초청할 때 보내는 영문 편지', size:'9pt', groups:[
+   G('우리 학교',['schoolEn','학교 영문 이름','예: ○○ Elementary School'],['principalEn','교장 영문 이름','이름 다음에 성'],['addressEn','학교 영문 주소','예: 00 ○○-ro, ○○-gu, Incheon, Republic of Korea','','w'],['contact','학교 연락처','예: +82-32-000-0000, office@school.kr']),
+   G('방문단',['pschool','파트너 학교','예: ○○ Primary School'],['pplace','도시와 나라(영어)','예: Bangkok, Thailand'],['guests','방문 인원','예: 3 (6명부터는 명단이 둘째 장에 나와요)']),
+   G('방문 목적',['projectEn','교류 주제(영어)','예: Hello from Our School','','w'],['fund','지원 사업 영문 이름(있을 때만)','사업 공문에 적힌 이름','','w'],['purposeEn','방문해서 할 일(영어, 일정에 맞게 고쳐 주세요)','','During the visit, students from both schools will take part in joint lessons and cultural activities, and the visitors will experience school life in Korea.','area']),
+   G('기간과 숙소',['arrive','한국에 도착하는 날','','','date'],['depart','한국에서 떠나는 날','','','date'],['stay','숙소 영문 이름과 주소','예: ○○ Hotel, 00 ○○-ro, Incheon','','w'],['venue','주요 활동 장소(영어)','비워 두면 우리 학교가 들어가요','','w']),
+   G('비용을 내는 곳',...[['air','왕복 항공료'],['room','숙박비'],['meal','식비'],['move','현지 교통비'],['insure','여행자 보험']].map(([k,t])=>[k,t,'','','sel',[['','아직 정하지 않았어요'],...Object.entries(PAYER).map(([a,x])=>[a,x[2]])]])),
+   G('작성',['issued','작성한 날','','','date']),
+  ], note:'<b>개인정보</b> 방문단의 이름, 생년월일, 여권번호는 여기에 적지 않아요. 표를 비워 두었으니 Word에서 채우거나 인쇄해서 손으로 써 주세요. 제출할 곳에서 요구하지 않는 칸은 비워 두고, 파일은 학교가 정한 안전한 방법으로 주고받고, 학교 기록 관리 기준에 따라 보관하거나 지워요.<br><b>비자</b> 비자가 필요한지, 더 적을 내용이 있는지는 방문단이 비자를 신청할 곳의 대한민국 대사관이나 총영사관에 먼저 확인해요.<br><b>비용</b> 예산 승인과 파트너 학교의 합의가 끝난 뒤에 적어 보내 주세요.', doc(v,b){ const n=Math.min(40,Math.max(1,parseInt(v.guests)||3)), LIST=(k,tall)=>`<table><thead><tr><th style="width:36%">Name as in passport<br>여권 영문 이름</th><th style="width:17%">Date of birth<br>생년월일<br>YYYY-MM-DD</th><th style="width:15%">Nationality<br>국적</th><th style="width:17%">Passport no.<br>여권번호</th><th>Role<br>역할</th></tr></thead><tbody>${`<tr><td>&nbsp;${tall?'<br>&nbsp;':''}</td><td></td><td></td><td></td><td></td></tr>`.repeat(k)}</tbody></table>`, T=(k,x)=>`<tr><th style="width:32%">${k}</th><td>${x}</td></tr>`, pay=k=>PAYER[v[k]]?`${PAYER[v[k]][0]} (${PAYER[v[k]][1]})`:b(k), days=v.arrive&&v.depart?Math.round((new Date(v.depart)-new Date(v.arrive))/864e5):-1;
+   return `<h3>Invitation Letter 초청장</h3>
+   <p lang="en">${b('schoolEn')} formally invites the following visitors from ${b('pschool')} (${b('pplace')}) to the Republic of Korea for an international school exchange.</p>
+   <h4>1. Inviter 초청인</h4>
+   <table>${T('Name 성명',b('principalEn'))}${T('Position 직위','Principal (교장)')}${T('School 학교',b('schoolEn'))}${T('Address 주소',b('addressEn'))}${T('Contact 연락처',b('contact'))}</table>
+   <h4>2. Visitors 방문단</h4>
+   ${n>5?`<p>${n} people. See the attached list. (${n}명, 붙임 명단 참조)</p>`:LIST(n)}
+   <h4>3. Purpose 방문 목적</h4>
+   <p lang="en">${b('schoolEn')} and ${b('pschool')} are partner schools${v.projectEn.trim()?` working together on “${b('projectEn')}”`:''}${v.fund.trim()?`, as part of the ${esc(v.fund.trim().replace(/^the /i,''))}`:''}. ${b('purposeEn')}</p>
+   <h4>4. Stay in Korea 체류 기간과 장소</h4>
+   <table>${T('Arrival 입국',b('arriveEn'))}${T('Departure 출국',b('departEn'))}${days>=0?T('Length of stay 체류 기간',`${days} night${days===1?'':'s'}, ${days+1} day${days?'s':''}`):''}${T('Accommodation 숙소',b('stay'))}${T('Main venue 주요 활동 장소',b(v.venue.trim()?'venue':'schoolEn'))}</table>
+   <h4>5. Expenses 비용 부담</h4>
+   <table>${T('Round-trip airfare 왕복 항공료',pay('air'))}${T('Accommodation 숙박비',pay('room'))}${T('Meals 식비',pay('meal'))}${T('Local transport 현지 교통비',pay('move'))}${T('Travel insurance 여행자 보험',pay('insure'))}</table>
+   <p lang="en" style="margin-top:12px">I confirm that the information above is true and correct.</p>
+   <p class="r">Date 작성일: ${b('issuedEn')}</p>
+   <p class="r" style="margin-top:32px">Principal (교장): ${b('principalEn')} <span class="hand lg"></span> (Signature or seal 서명 또는 직인)</p>${n>5?`<h3 class="brk">List of Visitors 방문단 명단</h3><p>Attachment to the invitation letter 초청장 붙임</p><p>${b('pschool')} → ${b('schoolEn')}<br>${b('arriveEn')} – ${b('departEn')}</p>${LIST(n,1)}`:''}`; }},
+ {id:'mou', x:1, t:'교류 협약서(MOU)', d:'두 학교가 교류를 오래 이어 가기로 약속하는 우리말·영어 양해각서', size:'9pt', groups:[
+   G('우리 학교',['school','학교','예: ○○초등학교'],['schoolEn','학교 영문 이름','예: ○○ Elementary School'],['city','도시와 나라(영어)','예: Incheon, Republic of Korea']),
+   G('파트너 학교',['pschool','학교 영문 이름','예: ○○ Primary School'],['pplace','도시와 나라(영어)','예: Bangkok, Thailand']),
+   G('협력 내용',['actKo','함께할 활동(우리말)','','온라인 공동 수업, 서로의 문화와 지역 탐구, 학생 작품과 수업 자료 나누기','area'],['actEn','함께할 활동(영어)','','joint online lessons, learning about each other’s culture and community, and sharing student work and teaching materials','area'],['end','협력이 끝나는 날','','','date']),
+  ], note:'법적 구속력을 두지 않으려고 쓴 협력 약속 틀이에요. 서명하기 전에 학교 안의 결재와 교육청 지침을 확인하고, 비용이나 의무를 새로 넣는다면 교육청에 먼저 물어봐 주세요. 두 언어의 내용이 같은지, 끝나는 날이 두 학교 중 나중에 서명하는 날보다 뒤인지도 함께 봐요. 상대 학교가 영어를 쓰지 않으면 그 나라 말로 옮긴 글도 확인해요.', doc(v,b){ const L=(k,t)=>v[k]?b(k):t+' '+b(k), C=(ko,en,x,y)=>`<tr><td style="width:46%"><b>${ko}</b><br>${x}</td><td lang="en"><b>${en}</b><br>${y}</td></tr>`;
+   return `<h3>교육 교류 양해각서 Memorandum of Understanding</h3>
+   <table><tr><td style="width:46%"><b>${L('school','학교 이름')}</b><br>${L('schoolEn','영문 이름')}<br>${L('city','도시와 나라')}</td><td><b>${L('pschool','School')}</b><br>${L('pplace','City, country')}</td></tr></table>
+   <table>${C('1. 목적','1. Purpose','두 학교는 학생들이 서로를 이해하고 함께 배우도록 교육 교류에 협력하고자 이 양해각서를 쓴다.','The two schools wish to cooperate in an educational exchange so that their students can understand each other and learn together.')}
+   ${C('2. 협력 내용','2. Areas of cooperation',`두 학교는 여건에 따라 다음 활동을 협의해 진행할 수 있다: ${b('actKo')}. 구체적인 활동과 일정은 교육과정, 학사 일정, 참여자의 안전을 고려해 따로 정한다.`,`As circumstances allow, the schools may agree on the following activities: ${b('actEn')}. Details and dates will be agreed separately, taking into account the curriculum, the school calendar and the safety of participants.`)}
+   ${C('3. 효력과 비용','3. Status and costs','이 문서는 협력의 뜻을 적은 것이며 법적 구속력이 없다. 이 문서만으로 상호 방문, 초청, 항공료나 체류비 지원, 비용 분담의 의무가 생기지 않는다. 필요하면 승인과 예산 범위 안에서 따로 서면으로 정한다.','This memorandum expresses an intention to cooperate and is not legally binding. By itself it creates no obligation to visit, invite, cover airfare or living costs, or share expenses. Any such arrangement will be agreed separately in writing, subject to approval and available budget.')}
+   ${C('4. 학생 보호','4. Student protection','이 문서는 학생의 개인정보, 사진, 영상, 작품을 제공하거나 국외로 보내거나 공개하는 데 대한 동의가 아니다. 그런 활동은 두 나라의 법과 학교 규정에 따라 필요한 보호 조치와 동의를 갖춘 뒤에 한다. 직접 만나는 활동을 하기 전에는 학생 인솔, 안전 관리, 비상 연락을 누가 맡을지 따로 정한다.','This memorandum is not consent to share, transfer abroad or publish students’ personal data, photos, videos or work. Such activities require the safeguards and consents set by the laws of both countries and the rules of both schools. Before any in-person activity, the schools will agree separately on who is responsible for student supervision, safety and emergency communication.')}
+   ${C('5. 운영과 기간','5. Coordination and period',`담당 교사는 연락과 활동 조정을 맡는다. 서명은 학교장이나 학교장이 서면으로 위임한 사람이 한다. 협력 기간은 두 학교 가운데 나중에 서명한 날부터 ${b('endKo')}까지이며 자동으로 연장되지 않는다. 연장은 서면으로 정한다. 어느 학교든 서면으로 알리고 협력을 끝낼 수 있다.`,`Teachers in charge handle communication and coordination. The head of each school, or a person the head authorizes in writing, will sign. Cooperation runs from the date of the later signature until ${b('endEn')} and does not renew automatically. Any extension will be agreed in writing. Either school may end the cooperation by written notice.`)}
+   ${C('6. 언어와 서명본','6. Languages and copies','한국어와 영어 본문은 같은 뜻을 담으며, 해석이 다르면 협의해 정한다. 두 학교는 내용이 같은 문서에 서명해 한 부씩 보관한다. 전자서명과 스캔본은 두 학교의 규정이 허용할 때 쓴다.','The Korean and English texts express the same intention, and any difference will be settled by discussion. Both schools will sign identical documents and keep one copy each. Electronic signatures and scanned copies may be used where the rules of both schools allow.')}</table>
+   <table><tr>${[L('school','학교 이름'),L('pschool','School')].map((x,i)=>`<td${i?'':' style="width:46%"'}><b>${x}</b><br><br>이름 Name <span class="hand lg"></span><br><br>직위 Title <span class="hand lg"></span><br><br>서명 Signature <span class="hand lg"></span><br><br>날짜 Date <span class="hand lg"></span></td>`).join('')}</tr></table>`; }},
 ];
 /* ===================== 데이터 끝 ===================== */
 
@@ -1511,7 +1551,7 @@ function vSteps(sub){
   return HEAD('교류 순서','할 일을 체크해 두면 다음에 이어서 볼 수 있어요.') + STEPS.map((s,i)=>{
     const its = todo(s), n = its.filter(x=>S.done[x.k]).length, on = s.id===cur;
     return `<section class="step" id="step-${s.id}"><h2><a id="st-${s.id}" href="#steps/${on?'none':s.id}"${on?' aria-current="step"':''} aria-expanded="${on}"><span class="n">${full(s)?IC.check+'<span class="vh">마침</span>':i+1}</span><span class="t">${s.t}<small>${s.when}</small></span><span class="c">${n} / ${its.length}</span></a></h2>
-    ${on?`<div class="body">${s.items.some(x=>x.live)?`<label class="switch"><input type="checkbox" id="nolive"${noLive()?' checked':''}>학생 화상 만남은 하지 않아요</label>`:''}<ul>${its.map(({it,i:j})=>{ const id=`ck-${s.id}-${j}`; return `<li class="ck"><input type="checkbox" id="${id}" data-ck="${s.id}:${j}"${S.done[s.id+':'+j]?' checked':''}><div><label for="${id}">${esc(it.t)}</label>${it.d?`<p>${esc(it.d)}</p>`:''}${it.go?`<a href="#${it.go[0]}">${it.go[1]}</a>`:''}</div></li>`; }).join('')}</ul></div>`:''}</section>`; }).join('');
+    ${on?`<div class="body">${s.items.some(x=>x.live)?`<label class="switch"><input type="checkbox" id="nolive"${noLive()?' checked':''}>학생 화상 만남은 하지 않아요</label>`:''}<ul>${its.map(({it,i:j})=>{ const id=`ck-${s.id}-${j}`; return `<li class="ck"><input type="checkbox" id="${id}" data-ck="${s.id}:${j}"${S.done[s.id+':'+j]?' checked':''}><div><label for="${id}">${esc(it.t)}</label>${it.d?`<p>${esc(it.d)}</p>`:''}${it.go?`<a href="#${it.go[0]}">${it.go[1]}</a>`:''}</div></li>`; }).join('')}</ul>${s.more?`<p class="note" style="margin-top:16px">${s.more}</p>`:''}</div>`:''}</section>`; }).join('');
 }
 
 /* ---------- 수업 주제 ---------- */
@@ -1615,7 +1655,8 @@ function vCountry(){
 const DT = d => hi()&&d.th || d.t;
 const DITEM = d => `<li><a class="item" href="#docs/${d.id}"><span><b>${DT(d)}</b><span class="d">${d.d}</span></span>${IC.go}</a></li>`;
 function vDocs(){ return HEAD('서류','인쇄하거나 Word로 받아요. 학교나 교육청 양식이 있으면 먼저 써 주세요.') + LEVEL('가르치는 학년') + `
-  <section class="sec"><h2>빈칸을 채워 완성하기</h2><ul class="list" style="margin-top:12px">${DOCS.filter(d=>d.groups).map(DITEM).join('')}</ul></section>
+  <section class="sec"><h2>빈칸을 채워 완성하기</h2><ul class="list" style="margin-top:12px">${DOCS.filter(d=>d.groups&&!d.x).map(DITEM).join('')}</ul></section>
+  <section class="sec"><h2>학교끼리 협약하거나 초청하기</h2><ul class="list" style="margin-top:12px">${DOCS.filter(d=>d.x).map(DITEM).join('')}</ul></section>
   <section class="sec"><h2>대본과 수업 자료</h2><ul class="list" style="margin-top:12px">${DOCS.filter(d=>!d.groups).map(DITEM).join('')}</ul></section>`; }
 const FIELDS = d => d.groups ? d.groups.flatMap(g=>g.f) : [];
 const howText = (p,ko) => { const t = ko ? (p&&p.how?p.how[1]:'짧은 영상과 글 주고받기')+(p&&liveOn(p)?', 화상으로 한 번 만나기':'') : (p&&p.how?p.how[0]:'sharing short videos and posts')+(p&&liveOn(p)?', plus one video call':''); return t; };
@@ -1628,7 +1669,9 @@ function vals(d){
   fill('howEn', howText(p,0).replace(/^./,x=>x.toUpperCase())+'.');
   if(p){ const B = S.pickBand||S.band, b = p.band.includes(B)?B:p.band[0]; fill('method', (p.how?p.how[1]:'영상과 글 주고받기')+(liveOn(p)?', 화상 만남 1회':'')); fill('project',p.t); fill('goal',p.goalKo); fill('projectEn',p.en); fill('goalEn',p.goalEn[0].toUpperCase()+p.goalEn.slice(1)+'.'); fill('std',pstd(p,b).map(stdLine).join('\n')); }
   /* 한 서류에 쓴 학교, 교사, 기간은 비어 있는 다른 서류에도 들어간다 */
-  ['school','teacher','period','pschool','pklass','pteacher','platform','schoolEn','teacherEn'].forEach(k=>['plan','consent','summary','principal'].forEach(o=>{ if(o!==d.id && !(k==='platform' && [o,d.id].includes('principal'))) fill(k,(S.forms[o]||{})[k]); }));
+  ['school','teacher','period','pschool','pklass','pteacher','platform','schoolEn','teacherEn','principalEn','contact','city','pplace'].forEach(k=>['plan','consent','summary','principal','invite','mou'].forEach(o=>{ if(o!==d.id && !(k==='platform' && [o,d.id].includes('principal'))) fill(k,(S.forms[o]||{})[k]); }));
+  if(d.id==='invite') fill('projectEn',(S.forms.summary||{}).projectEn);
+  FIELDS(d).filter(f=>f[4]==='date').forEach(([k])=>{ v[k+'Ko'] = v[k]?dateKo(v[k]):''; v[k+'En'] = v[k]?dateEn(v[k]):''; });
   if('until' in v){ v.until = S.until?dateKo(S.until):''; v.untilEn = S.until?dateEn(S.until):''; }
   fill('schoolEn',m.school); fill('teacherEn',m.name); fill('periodEn',m.period); if(m.grade&&m.n) fill('klassEn',`Grade ${m.grade}, ${m.n} students`);
   if('sessions' in v && !Array.isArray(v.sessions)) v.sessions = p ? flowOf(p).map(([a,c])=>({d:'',a:`${a}: ${c}`,b:''})) : [{d:'',a:'',b:''},{d:'',a:'',b:''},{d:'',a:'',b:''}];
@@ -1641,11 +1684,13 @@ const PICKS = () => PROJECTS.filter(p=>p.band.includes(S.band)||p.id===S.pick);
 const planStd = () => { const p=picked(); if(!p) return []; const B=S.pickBand||S.band; return pstd(p,p.band.includes(B)?B:p.band[0]); };
 const nameOf = c => courseOf(c)||subjOf(c);
 function STDPICK(text){ const cs=planStd(), n=[...new Set(cs.map(nameOf))]; return n.length<2 ? '' : `<p class="note" style="margin:-4px 0 8px">가르치는 과목만 남겨 주세요.</p><div class="chips" style="margin-bottom:10px">${n.map(x=>CHIP('sc-'+x, cs.some(c=>nameOf(c)===x&&text.includes('['+c+']')), x)).join('')}</div>`; }
-function fieldHTML([k,t,ph,def,type], v){
+function fieldHTML([k,t,ph,def,type,opts], v){
   if(type==='until') return `<div><label class="f" for="f-until">${t}</label><input type="date" id="f-until" data-until value="${S.until}" aria-describedby="h-until"><p class="note" id="h-until" style="margin-top:6px">동의서, 계획서, 영어 요약, 메일이 함께 쓰는 날짜예요. 동의서를 보낸 뒤에는 바꾸지 않는 게 좋아요.</p></div>`;
   if(type==='rows') return `<div class="w"><p class="f">${t}</p><div id="rows">${ROWS(v[k])}</div></div>`;
   if(type==='pick') return `<div class="w"><label class="f" for="f-${k}">${t}</label><select id="f-${k}" data-f="${k}"><option value="">직접 쓰기</option>${PICKS().map(p=>`<option value="${p.id}"${v[k]===p.id?' selected':''}>${esc(p.t)}</option>`).join('')}</select></div>`;
   if(type==='home') return `<div><label class="f" for="f-${k}">${t}</label><select id="f-${k}" data-f="${k}">${[['','아직 확인하지 않았어요'],['x','해외에 저장'],['1','국내에만 저장']].map(([a,l])=>`<option value="${a}"${v[k]===a?' selected':''}>${l}</option>`).join('')}</select></div>`;
+  if(type==='sel') return `<div><label class="f" for="f-${k}">${t}</label><select id="f-${k}" data-f="${k}">${opts.map(([a,l])=>`<option value="${a}"${v[k]===a?' selected':''}>${l}</option>`).join('')}</select></div>`;
+  if(type==='date') return `<div><label class="f" for="f-${k}">${t}</label><input type="date" id="f-${k}" data-f="${k}" value="${esc(v[k])}"></div>`;
   if(type==='area') return `<div class="w"><label class="f" for="f-${k}">${t}</label>${k==='std'?STDPICK(v.std):''}<textarea id="f-${k}" data-f="${k}" rows="${k==='std'?5:3}" placeholder="${esc(ph||'')}">${esc(v[k])}</textarea></div>`;
   return `<div${type==='w'?' class="w"':''}><label class="f" for="f-${k}">${t}</label><input type="text" id="f-${k}" data-f="${k}" value="${esc(v[k])}" placeholder="${esc(LV(ph||''))}" autocomplete="off"></div>`; }
 /* 같은 내용을 서류마다 다르게 적었으면 알린다 */
@@ -1653,19 +1698,22 @@ const diff = d => [['school','학교'],['teacher','담당 교사'],['period','�
 const form = id => { const f=S.forms[id]=S.forms[id]||{}; f._b=S.band; return f; };   // 쓴 학년을 함께 적어 둔다
 const oldBand = d => { const b=(S.forms[d.id]||{})._b; return b && b!==S.band ? bandName(b) : ''; };
 const DIFF = d => { const x=diff(d), v=vals(d); return [v.vhome && (v.vplace||'').trim() && /한국|국내|대한민국|korea/i.test(v.vplace)!==(v.vhome==='1') ? '플랫폼이 저장되는 나라와 ‘자료를 저장하는 곳’이 맞지 않아요.' : '',
+  v.arrive && v.depart && v.depart<v.arrive ? '떠나는 날이 도착하는 날보다 빨라요.' : '',
+  d.id==='mou' && ['actKo','actEn'].filter(k=>(f=>f!==undefined&&f.trim()!==FIELDS(d).find(x=>x[0]===k)[3])((S.forms.mou||{})[k])).length===1 ? '함께할 활동을 한 언어만 고쳤어요. 우리말과 영어가 같은 뜻인지 확인해 주세요.' : '',
+  d.id==='mou' && v.end && v.end<=today() ? '협력이 끝나는 날은 오늘보다 뒤여야 해요.' : '',
   d.id==='consent' && !v.vhome ? '‘자료를 저장하는 곳’을 고르면 제목의 (초안)이 사라져요.' : '',
   oldBand(d) ? `${oldBand(d)}에서 쓴 내용이 남아 있어요. 지금 학년과 맞는지 확인해 주세요.` : '', x.length ? `다른 서류와 다르게 적은 칸이 있어요: ${x.join(', ')}` : '', S.nolive===true && /화상|video call/i.test([v.method,v.howEn,...(v.sessions||[]).map(r=>r.a+r.b)].join()) ? '학생 화상 만남은 하지 않기로 했는데, 화상 만남이 적혀 있어요.' : ''].filter(Boolean).join(' '); };
 let docId = '';
 function drawDoc(d){ const v = d.groups&&vals(d);
   $('#dbody').innerHTML = d.groups ? `<div style="margin-bottom:20px">${d.note?`<p class="note">${d.note}${hi()&&d.nh?' '+d.nh:''}</p>`:''}${d.id==='summary'&&['project','goal'].some(k=>(S.forms.plan||{})[k]!==undefined)?'<p class="note">계획서에서 주제나 목표를 고쳤어요. 영어로 쓴 주제와 목표도 맞는지 확인해 주세요.</p>':''}<button type="button" class="tool" id="topv" style="margin-left:-12px">${IC.down}미리보기로 가기</button></div>${d.groups.map(g=>`<fieldset>${g.h?`<legend>${g.h}</legend>`:''}<div class="fields">${g.f.map(f=>fieldHTML(f,v)).join('')}</div></fieldset>`).join('')}
-    <div class="pv"><div class="pvh"><h3 tabindex="-1">미리보기</h3><span class="note">노란 칸은 아직 비어 있어요.${d.id==='plan'?' 활동 표의 빈칸은 인쇄한 뒤 손으로 채워도 돼요.':''}</span><button type="button" class="tool" id="toblank">빈칸 채우러 가기</button></div><p class="left" id="dfx">${esc(DIFF(d))}</p><div class="paper" id="pv">${paper(d)}</div></div><button type="button" class="tool gap" id="dclear">직접 쓴 내용 지우기</button>` : `<div class="paper" id="pv">${paper(d)}</div>`; }
+    <div class="pv"><div class="pvh"><h3 tabindex="-1">미리보기</h3><span class="note">노란 칸은 아직 비어 있어요.${d.id==='plan'?' 활동 표의 빈칸은 인쇄한 뒤 손으로 채워도 돼요.':''}${d.x?' 글이 아주 길면 두 장으로 나올 수 있어요.':''}</span><button type="button" class="tool" id="toblank">빈칸 채우러 가기</button></div><p class="left" id="dfx">${esc(DIFF(d))}</p><div class="paper" id="pv">${paper(d)}</div></div><button type="button" class="tool gap" id="dclear">직접 쓴 내용 지우기</button>` : `<div class="paper" id="pv">${paper(d)}</div>`; }
 function openDoc(id){ const d = DOCS.find(x=>x.id===id), dlg = $('#dlg'); if(docId===id && dlg.open) return; docId = id;
   $('#dtitle').textContent = DT(d); drawDoc(d); if(!dlg.open) dlg.showModal(); $('#dbody').scrollTop = 0; $('#dtitle').focus(); }
-const PRINT = `@page{size:A4;margin:14mm 16mm}body{margin:0;font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;font-size:10pt;line-height:1.55;color:#111}h3{font-size:15pt;text-align:center;margin:0 0 14pt}h4{font-size:11pt;margin:11pt 0 3pt}p{margin:0 0 5pt}ul{margin:0 0 6pt;padding-left:18pt}table{width:100%;border-collapse:collapse;margin:3pt 0 6pt}th,td{border:1px solid #777;padding:4pt 7pt;text-align:left;vertical-align:top}th{background:#f2f4f3;font-weight:bold;white-space:nowrap}tr,.ln{break-inside:avoid;page-break-inside:avoid}h4{break-after:avoid;page-break-after:avoid}.c{text-align:center}.r{text-align:right}.bl,.hand{display:inline-block;min-width:90pt;border-bottom:1px solid #333}.ln{border-bottom:1px solid #ccc;padding:3pt 0;margin:0}.ln span{font-weight:bold}.ln em{display:block;font-style:normal;color:#555}.brk{page-break-before:always}`;
-const BLANK = /<span class="(bl|hand)"><\/span>/g;
-function pageHTML(d){ return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${DT(d)}</title><style>${PRINT}${d.size?`body{font-size:${d.size}}li{margin-bottom:8pt}`:''}${['consent','plan','meeting','live'].includes(d.id)?'@page{margin:12mm 16mm}body{line-height:1.45}h3{margin-bottom:9pt}h4{margin-top:8pt}th,td{padding:3pt 7pt}':''}</style></head><body>${paper(d)}</body></html>`; }
+const PRINT = `@page{size:A4;margin:14mm 16mm}body{margin:0;font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;font-size:10pt;line-height:1.55;color:#111}h3{font-size:15pt;text-align:center;margin:0 0 14pt}h4{font-size:11pt;margin:11pt 0 3pt}p{margin:0 0 5pt}ul{margin:0 0 6pt;padding-left:18pt}table{width:100%;border-collapse:collapse;margin:3pt 0 6pt}th,td{border:1px solid #777;padding:4pt 7pt;text-align:left;vertical-align:top}th{background:#f2f4f3;font-weight:bold;white-space:nowrap}tr,.ln{break-inside:avoid;page-break-inside:avoid}h4{break-after:avoid;page-break-after:avoid}.c{text-align:center}.r{text-align:right}.bl,.hand{display:inline-block;min-width:90pt;border-bottom:1px solid #333}.hand.lg{min-width:130pt}.ln{border-bottom:1px solid #ccc;padding:3pt 0;margin:0}.ln span{font-weight:bold}.ln em{display:block;font-style:normal;color:#555}.brk{page-break-before:always}`;
+const BLANK = /<span class="(bl|hand|hand lg)"><\/span>/g;
+function pageHTML(d){ return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${DT(d)}</title><style>${PRINT}${d.size?`body{font-size:${d.size}}li{margin-bottom:8pt}`:''}${['consent','plan','meeting','live','invite','mou'].includes(d.id)?'@page{margin:12mm 16mm}body{line-height:1.45}h3{margin-bottom:9pt}h4{margin-top:8pt}th,td{padding:3pt 7pt}':''}${['invite','mou'].includes(d.id)?'body{line-height:1.38}th,td{padding:2.5pt 6pt}h3{font-size:14pt}':''}</style></head><body>${paper(d)}</body></html>`; }
 /* 비어 있는 칸이 있으면 알리고 그대로 낼지 묻는다 */
-function ready(d){ const v = d.groups?vals(d):{}, e = FIELDS(d).filter(([k,,,,t])=>!['pick','rows'].includes(t)&&!v[k]&&k!=='title'&&k!=='role').map(f=>f[1]); if(v.sessions){ const R=v.sessions; if(!R.length) e.push('활동 순서'); else [['d','차시·날짜'],['a','우리 반 활동'],['b','파트너 학급 활동']].forEach(([k,t])=>{ if(R.some(r=>!r[k])) e.push('활동 순서의 '+t); }); } const df=DIFF(d); if(df && !confirm(df+'\n\n그대로 계속할까요?')) return false; return !e.length || confirm(`아직 비어 있는 칸이 ${e.length}개 있어요.\n\n${e.join(', ')}\n\n빈칸으로 두고 계속할까요?`); }
+function ready(d){ const v = d.groups?vals(d):{}, e = FIELDS(d).filter(([k,,,,t])=>!['pick','rows'].includes(t)&&!v[k]&&!['title','role','fund','venue'].includes(k)).map(f=>f[1]); if(v.sessions){ const R=v.sessions; if(!R.length) e.push('활동 순서'); else [['d','차시·날짜'],['a','우리 반 활동'],['b','파트너 학급 활동']].forEach(([k,t])=>{ if(R.some(r=>!r[k])) e.push('활동 순서의 '+t); }); } const df=DIFF(d); if(df && !confirm(df+'\n\n그대로 계속할까요?')) return false; return !e.length || confirm(`아직 비어 있는 칸이 ${e.length}개 있어요.\n\n${e.join(', ')}\n\n빈칸으로 두고 계속할까요?`); }
 function printDoc(d){ const f = document.createElement('iframe'); f.title='인쇄'; f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; f.srcdoc = pageHTML(d);
   f.onload = () => { const w=f.contentWindow; w.onafterprint=()=>setTimeout(()=>f.remove(),500); w.focus(); w.print(); }; document.body.append(f); }
 /* 진짜 .docx 파일: 화면의 문서를 Word 형식으로 옮기고 압축(zip)으로 묶는다 */
@@ -1673,7 +1721,7 @@ function docxXML(d){
   const X = s => s.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''), size = Math.round(parseFloat(d.size||'10')*2);
   const run = (t,o) => `<w:r><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="맑은 고딕"/>${o.b?'<w:b/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${o.z||size}"/></w:rPr>${t}</w:r>`;
   const inl = (n,o) => [...n.childNodes].map(x => { if(x.nodeType===3){ const t=x.nodeValue.replace(/[ \t\r\n]+/g,' '); return t?run(`<w:t xml:space="preserve">${X(t)}</w:t>`,o):''; }
-    if(x.nodeName==='BR') return run('<w:br/>',o); if(x.className==='bl'||x.className==='hand') return run('<w:t>____________</w:t>',o);
+    if(x.nodeName==='BR') return run('<w:br/>',o); if(/^(bl|hand)/.test(x.className)) return run(`<w:t>${'_'.repeat(x.className==='hand lg'?22:12)}</w:t>`,o);
     if(x.nodeName==='EM') return run('<w:br/>',o)+inl(x,{...o,c:'555555'}); return inl(x,x.nodeName==='B'||(x.nodeName==='SPAN'&&x.lang==='en')?{...o,b:1}:o); }).join('');
   const para = (n,o,pp) => `<w:p><w:pPr>${pp||''}<w:spacing w:before="${o.bf||0}" w:after="${o.af===undefined?80:o.af}" w:line="${Math.round((o.z||size)*(o.ln||15))}" w:lineRule="exact"/>${o.j?`<w:jc w:val="${o.j}"/>`:''}</w:pPr>${n.pre||''}${inl(n.el||n,o)}</w:p>`;
   const W = 10000, cell = (c,w,h) => { const s=c.colSpan||1; return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="pct"/>${s>1?`<w:gridSpan w:val="${s}"/>`:''}${h?'<w:shd w:val="clear" w:color="auto" w:fill="F1F4F3"/>':''}</w:tcPr>${para(c,{b:h,af:30,bf:30,ln:14,j:c.className==='c'?'center':''})}</w:tc>`; };
@@ -1684,7 +1732,7 @@ function docxXML(d){
     if(n==='TABLE'){ const R=[...el.rows], cols=Math.max(...R.map(r=>[...r.cells].reduce((a,c)=>a+c.colSpan,0))), g=Array(cols).fill(0);
       R.forEach(r=>{ let i=0; [...r.cells].forEach(c=>{ const m=/width:(\d+)%/.exec(c.getAttribute('style')||''); if(m&&c.colSpan===1) g[i]=+m[1]*50; i+=c.colSpan; }); });
       if(!g.some(Boolean)) { if(R[0].cells[0].nodeName==='TH') g[0] = cols===2 && R.every(r=>/□/.test(r.textContent)) ? 2700 : 1100; } const rest=g.filter(x=>!x).length, left=5000-g.reduce((a,b)=>a+b,0); g.forEach((x,i)=>{ if(!x) g[i]=Math.floor(left/rest); });
-      return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:space="0" w:color="8A9794"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${g.map(x=>`<w:gridCol w:w="${Math.round(x*2.02)}"/>`).join('')}</w:tblGrid>${R.map(r=>{ let i=0; return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${[...r.cells].map(c=>{ const w=g.slice(i,i+c.colSpan).reduce((a,b)=>a+b,0); i+=c.colSpan; return cell(c,w,c.nodeName==='TH'); }).join('')}</w:tr>`; }).join('')}</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>`; }
+      return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:space="0" w:color="8A9794"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${g.map(x=>`<w:gridCol w:w="${Math.round(x*2.02)}"/>`).join('')}</w:tblGrid>${R.map(r=>{ let i=0; return `<w:tr><w:trPr><w:cantSplit/>${r.parentNode.nodeName==='THEAD'?'<w:tblHeader/>':''}</w:trPr>${[...r.cells].map(c=>{ const w=g.slice(i,i+c.colSpan).reduce((a,b)=>a+b,0); i+=c.colSpan; return cell(c,w,c.nodeName==='TH'); }).join('')}</w:tr>`; }).join('')}</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>`; }
     if(/border-bottom/.test(st)) return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="555555"/></w:pBdr></w:pPr></w:p>'; const ln=el.classList.contains('ln');
     const tall=/height:(\d+)em/.exec(st); if(tall) return '<w:p/>'.repeat(+tall[1]>2?+tall[1]-1:1);
     const top=/margin-top:(\d+)px/.exec(st); return para(el,{af:ln?70:undefined, j:el.classList.contains('r')?'right':el.classList.contains('c')?'center':'', bf:top?+top[1]*15:0}); };
@@ -1736,7 +1784,7 @@ function mailLive(typed){ const m=curMail(); if(!typed) $('#mbody').value=mbody(
 
 /* ---------- 누르고 쓰기 ---------- */
 /* 메일, 계획서, 동의서가 같은 주제를 씁니다. 직접 고친 글이 있으면 먼저 묻습니다. */
-const AUTO = {plan:['project','goal','std','sessions'], consent:['project','method'], summary:['projectEn','goalEn','howEn']};
+const AUTO = {invite:['projectEn'], plan:['project','goal','std','sessions'], consent:['project','method'], summary:['projectEn','goalEn','howEn']};
 function setLive(off){ S.nolive=off; S.meet=''; const p=picked(), q=S.forms.plan;
   if(p && p.alt && q && Array.isArray(q.sessions)){ const a=p.flow[p.alt[0]].join(': '), b=p.alt.slice(1).join(': '); q.sessions.forEach(x=>{ if(x.a===(off?a:b)) x.a=off?b:a; }); }
   save(); render();
@@ -1787,7 +1835,7 @@ document.addEventListener('click', e => {
   else if(id==='mredo'){ const was=JSON.stringify(S); delete S.body[bkey(curMail())]; save(); mailLive(); $('#mbody').focus(); return toast('본문을 다시 만들었어요', was); }
   else if(id==='predo'){ const was=JSON.stringify(S); S.ptxt=null; toast('지도안을 다시 만들었어요', was); }
   else if(id==='topv'){ $('.pv').scrollIntoView({block:'start'}); $('.pv h3').focus({preventScroll:true}); return; }
-  else if(id==='toblank'){ const F=[...$('#dbody').querySelectorAll('fieldset input,fieldset textarea')], t=F.find(x=>!x.value.trim() && !['f-title','f-role'].includes(x.id))||F[0]; t.scrollIntoView({block:'center'}); t.focus({preventScroll:true}); return; }
+  else if(id==='toblank'){ const F=[...$('#dbody').querySelectorAll('fieldset input,fieldset textarea,fieldset select')], t=F.find(x=>!x.value.trim() && !['f-title','f-role','f-fund','f-venue'].includes(x.id))||F[0]; t.scrollIntoView({block:'center'}); t.focus({preventScroll:true}); return; }
   else if(id==='tobody'){ $('#letter').scrollIntoView({block:'start'}); $('#ml-en').focus({preventScroll:true}); return; }
   else if(id==='dclear'){ if(confirm(`‘${DT(doc)}’에 직접 쓴 내용을 지울까요?${FIELDS(doc).some(f=>f[0]==='until'||f[0]==='schoolEn')?'\n다른 서류나 메일과 함께 쓰는 주제, 삭제 날짜, 이름과 학교는 남아요.':''}`)){ delete S.forms[docId]; save(); drawDoc(doc); } return; }
   else if(id==='addrow' || D.del!==undefined){ const v=vals(doc).sessions; D.del!==undefined ? v.splice(+D.del,1) : v.push({d:'',a:'',b:''}); form(docId).sessions=v; save(); $('#rows').innerHTML=ROWS(v); $('#pv').innerHTML=paper(doc); ($(`#rows [data-r="${v.length-1}"]`)||$('#addrow')).focus(); return; }
