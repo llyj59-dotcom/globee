@@ -238,12 +238,19 @@ legend{padding:0;margin-bottom:14px;font-size:18px;font-weight:700;color:var(--i
 .mail{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:start;margin-top:32px}
 .mail .fields{grid-template-columns:1fr}
 @media (min-width:901px){#letter{position:sticky;top:32px}}
-.mail textarea{min-height:440px}
+.mail textarea{min-height:440px;field-sizing:content}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:4px 16px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .pair span{color:var(--ink)}
 .pair em{font-style:normal;font-size:15px;color:var(--sub)}
 .left{margin-top:10px;font-size:14px;font-weight:600;color:var(--warn)}
 .left:empty{display:none}
+.sample{margin-top:16px;padding:16px 20px;border-radius:var(--r);background:var(--fill)}
+.sample span{display:block;font-weight:600;color:var(--ink)}
+.sample em{display:block;margin-top:2px;font-style:normal;font-size:15px;color:var(--sub)}
+.how{margin:12px 0 4px;padding-left:22px;list-style:decimal;max-width:42em}
+.how.dot{list-style:disc}
+.how li{padding:3px 0 3px 4px}
+.how li::marker{color:var(--p-d);font-weight:700}
 .mail .tool{min-height:32px}
 .tobody{display:none;margin-top:16px;padding-left:0}
 a.chip{display:inline-flex;align-items:center;text-decoration:none}
@@ -344,6 +351,8 @@ dialog::backdrop{background:var(--scrim)}
   .df .btn{flex:1;padding:0 12px}
   #wform .find{flex-direction:column}
   .tobody{display:inline-flex}
+  .mchips{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:2px 48px 2px 20px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+  .mchips .chip{flex:none}
   .step{scroll-margin-top:100px}
   .pv{padding:12px;margin-top:32px}
   .pv > .paper{padding:24px 18px}
@@ -364,8 +373,8 @@ dialog::backdrop{background:var(--scrim)}
   <main class="main" id="main" tabindex="-1">
     <div id="view"></div>
     <footer class="foot">
-      <p>체크한 것과 쓴 글은 이 기기의 브라우저에만 저장되고 밖으로 보내지 않아요. 함께 쓰는 컴퓨터라면 다 쓴 뒤에, 새 교류를 시작한다면 그 전에 지워 주세요. <button type="button" id="reset">기록 지우기</button></p>
-      <p>성취기준: 2022 개정 교육과정(교육부 고시 제2022-33호), 인천광역시교육청 인천형 세계시민교육 성취기준 해설</p>
+      <p>체크한 것과 쓴 글은 이 기기의 브라우저에만 저장되고 밖으로 보내지 않아요. 함께 쓰는 컴퓨터에서는 다 쓴 뒤에 꼭 지워 주세요. <button type="button" id="reset">기록 지우기</button></p>
+      <p id="src" hidden>성취기준: 2022 개정 교육과정(교육부 고시 제2022-33호), 인천광역시교육청 인천형 세계시민교육 성취기준 해설</p>
     </footer>
   </main>
 </div>
@@ -390,41 +399,48 @@ const NAV = [['home','처음'],['steps','순서'],['topic','수업 주제'],['pa
 
 /* ---------- 처음 ---------- */
 const FAQ = [
- ['가장 작게 시작하려면 어떻게 하나요?','2차시로도 해 볼 수 있어요. 예를 들어 첫 시간에 우리 반 소개 영상을 1분쯤 찍어 보내고, 다음 시간에 받은 영상을 보며 질문 세 개를 써서 보내요. 영상이 부담스러우면 사진 네 장으로도 괜찮아요.'],
  ['화상으로 꼭 만나야 하나요?','아니에요. 영상, 사진, 글을 주고받는 것만으로도 국제교류 수업이 돼요. 시차가 큰 나라와는 이 방법이 더 편해요.'],
  ['영어를 잘하지 못해도 할 수 있나요?','네. 메일과 회의 대본은 여기 있는 문장을 고쳐 쓰면 돼요. 학생들은 “I like …”, “What is your favorite …?” 정도의 문장과 그림, 사진으로 시작해요.','el'],
  ['영어를 잘하지 못해도 할 수 있나요?','네. 메일과 회의 대본은 여기 있는 문장을 고쳐 쓰면 돼요. 학생들은 사진이나 영상에 짧은 설명을 붙이는 것부터 시작해요. 번역기를 쓴다면 보내기 전에 뜻이 맞는지 함께 살펴봐 주세요.','hi'],
  ['교과 수업에서도 할 수 있나요?','네. 영어나 사회 시간에 3차시쯤 넣거나, 자율·자치 활동과 동아리 시간을 써도 돼요. 여러 반을 가르친다면 한 반이나 동아리 하나로 먼저 해 보세요. 지필평가가 끝난 뒤가 여유로워요.','hi'],
  ['언제부터 준비하면 되나요?','파트너를 찾는 데 시간이 걸리니 수업 두세 달 전부터 준비하는 편이 좋아요. 서로의 방학과 시험 주간도 먼저 확인해 주세요.'],
  ['비용이 드나요?','온라인으로 영상과 글을 주고받으면 큰 비용 없이 시작할 수 있어요. 우편을 보내거나 유료 도구를 쓰면 예산이 필요해요. 교육청 사업에 참여하면 지원을 받기도 해요.'],
- ['학생들 이름과 얼굴이 해외 학교에 가도 되나요?','보호자 동의를 먼저 받아요. 중·고등학교에서는 학생 본인의 동의도 함께 받아요. 이름은 별명으로 바꾸고, 자료는 두 학급만 볼 수 있게 올리고, 끝나면 지워요. 동의하지 않은 학생의 자료는 보내지 않고, 교실 안 활동으로 함께해요.'],
+ ['학생들 이름과 얼굴이 해외 학교에 가도 되나요?','얼굴이 나오지 않는 사진과 별명으로 시작하면 부담이 적어요. 얼굴이나 목소리가 들어간 자료를 보내려면 보호자 동의를 먼저 받고, 중·고등학교에서는 학생 본인의 동의도 함께 받아요. 자료는 두 학급만 보게 올리고, 지울 날짜를 파트너와 함께 정해요. 정확한 기준은 학교 개인정보 담당자에게 확인해 주세요.'],
 ];
+
+/* 첫 화면에 보이는 가장 작은 교류 */
+const FIRST = [
+ ['준비','파트너를 찾고 계획서와 동의서를 써요.'],
+ ['1차시','학교 사진 세 장에 영어 문장을 하나씩 붙이고, 질문 하나를 더해 보내요.'],
+ ['2차시','받은 사진을 함께 보고, 받은 질문에 답해 다시 보내요.'],
+];
+const FIRST_EX = ['This is our playground. We play soccer here. What do you play at school?','여기는 우리 운동장이야. 우리는 여기서 축구를 해. 너희는 학교에서 뭐 하고 놀아?'];
 
 /* ---------- 순서 ----------  go: 바로가기 [주소, 이름] */
 const STEPS = [
  {id:'plan', t:'주제와 방식 정하기', d:'우리 반에 맞는 주제를 고르고 교실 환경을 확인해요.', when:'수업 두세 달 전', items:[
    {t:'교류로 얻고 싶은 것을 한 문장으로 적기', d:'예: 우리 동네를 소개하고 질문을 주고받는다. 계획서의 목표 칸에 적어 두면 편해요.'},
    {t:'수업 주제 하나 고르기', d:'처음이라면 1~3차시, 주고받기만 하는 주제가 편해요.', go:['topic','수업 주제 보기']},
-   {t:'교실 환경 확인하기', d:'기기 수, 인터넷, 학교에서 접속할 수 있는 플랫폼, 필요한 결재.'},
+   {t:'자료를 나눌 곳 정하기', d:'학교에서 접속되는지, 볼 사람을 정할 수 있는지 확인해요.', go:['partner/share','자료 나누는 곳 고르기']},
    {hi:1, t:'어느 시간에 할지 정하기', d:'교과, 동아리, 자율·자치 활동 가운데 고르고 지필평가 기간은 피해요.'},
  ]},
- {id:'match', t:'파트너 찾기', d:'교육청 사업과 학교 연결 사이트를 살펴보고 첫 메일을 보내요.', when:'두 달 전부터', items:[
-   {t:'교육청 국제교류 사업 확인하기', d:'학교를 연결해 주는 사업이 있으면 가장 수월해요.', go:['partner/find','파트너 찾는 곳']},
-   {t:'학교 연결 사이트에 가입하기', d:'학교장 확인서를 요구하는 곳도 있어요.', go:['docs/principal','학교장 확인서 쓰기']},
-   {t:'두세 곳에 첫 제안 메일 보내기', d:'2주가 지나도 답이 없으면 한 번 더 보내요.', go:['mail/intro','첫 제안 메일 쓰기']},
+ {id:'match', t:'파트너 찾기', d:'나에게 맞는 방법을 하나 골라 교류할 학급을 찾아요.', when:'두 달 전부터', items:[
+   {t:'파트너를 만날 방법 고르기', d:'모집 중인 프로젝트, 직접 제안, 교육청 사업 가운데 하나면 돼요.', go:['partner/find','파트너 찾는 방법']},
+   {t:'참여를 신청하거나 제안 보내기', d:'직접 제안한다면 두세 곳에 함께 보내 두세요.', go:['mail/intro','첫 제안 메일 쓰기']},
+   {t:'답이 없으면 다른 방법으로 바꾸기', d:'2주 뒤 한 번 더 보내고, 그래도 답이 없으면 모집 글을 올리거나 모집 중인 프로젝트에 참여해요.', go:['mail/post','모집 글 쓰기']},
  ]},
- {id:'meet', t:'사전 회의로 약속하기', d:'두 선생님이 일정과 규칙을 정하고 계획서를 완성해요.', when:'한 달 전', items:[
+ {id:'meet', t:'일정과 방법 정하기', d:'두 선생님이 일정과 규칙을 정하고 계획서를 완성해요.', when:'한 달 전', items:[
    {t:'시차와 방학 확인하기', d:'겹치는 수업 시간이 없으면 영상과 글로 주고받아요.', go:['partner/country','나라와 시차 보기']},
-   {t:'두 선생님이 30분 동안 화상 회의하기', d:'주제, 일정, 플랫폼, 개인정보 규칙을 정해요.', go:['docs/meeting','사전 회의 대본']},
+   {t:'파트너 선생님과 합의하기', d:'일정, 플랫폼, 개인정보 규칙을 정해요. 메일로만 정해도 되고, 30분쯤 화상으로 만나도 좋아요.', go:['mail/adjust','합의 메일 쓰기']},
    {t:'계획서 완성하기', d:'계획서로 결재를 받고, 파트너에게는 영어 요약을 보내요.', go:['docs/plan','교류 계획서 쓰기']},
- ], more:'두 학교가 협약을 맺거나 방문을 계획한다면 <a href="#docs/mou">교류 협약서</a>와 <a href="#docs/invite">초청장</a> 양식을 써 보세요.'},
+ ]},
  {id:'safety', t:'동의받고 안전 챙기기', d:'동의를 받고 학생들과 약속을 정해요.', when:'2~3주 전', items:[
    {t:'동의서 받기', d:'자료가 해외 학교로 가는 내용이 꼭 들어가야 해요.', go:['docs/consent','동의서 쓰기']},
    {t:'동의하지 않은 학생의 참여 방법 정하기', d:'자료는 보내지 않고, 받은 자료를 보고 이야기하는 교실 안 활동으로 함께해요.'},
    {t:'학생들과 온라인 약속 정하기', go:['docs/promise','온라인 교류 약속']},
  ]},
  {id:'class', t:'수업하고 주고받기', d:'자료를 보내고, 받은 질문에 답해요.', when:'교류 기간', items:[
-   {t:'첫 자료 만들어 보내기', d:'자기소개와 질문 세 개면 충분해요.', go:['docs/cards','소개·질문 카드']},
+   {t:'첫 자료 만들어 보내기', d:'사진 세 장, 영어 문장 세 개, 질문 하나면 충분해요.', go:['docs/sheet','주제 활동지']},
    {t:'받은 질문에 답하기', d:'답하는 시간을 수업에 꼭 넣어 주세요. 보내기만 하면 교류가 금방 끊겨요.'},
    {live:1, t:'화상 만남 전날 연결 확인하기', d:'소리, 카메라, 화면 공유를 10분 동안 시험해요.', go:['mail/live','확인 메일 쓰기']},
    {live:1, t:'화상으로 만나기', d:'25분 안팎이 알맞아요. 연결이 끊기면 할 활동도 하나 준비해요.', go:['docs/live','화상 만남 대본']},
@@ -433,21 +449,34 @@ const STEPS = [
    {t:'학생들과 돌아보기', d:'새로 알게 된 것, 달라진 생각, 더 궁금한 것.'},
    {t:'파트너에게 감사 메일 보내기', go:['mail/thanks','감사 메일 쓰기']},
    {t:'결과 보고서 쓰기', go:['docs/report','결과 보고서 틀']},
-   {t:'공유한 학생 자료 지우기', d:'동의서에 적은 보관 기간을 지켜 주세요.'},
+   {t:'공유한 학생 자료 지우기', d:'동의서에 적은 날짜를 확인하고, 그날까지 두 학교 모두 지워요.'},
    {hi:1, t:'학교생활기록부 기재요령 확인하기', d:'적을 수 있는 내용은 해마다 달라질 수 있어요. 그해 기재요령을 먼저 봐 주세요.'},
  ], more:'이 학교와 오래 이어 가거나 다음에 직접 만날 계획이라면 <a href="#docs/mou">교류 협약서</a>와 <a href="#docs/invite">초청장</a>도 써 보세요.'},
 ];
 
 /* ---------- 파트너 ---------- */
+/* steps: 차례, links: [이름, 주소, 설명], go: [주소, 단추 이름] */
 const FIND = [
- {h:'교육청 사업', p:'학교를 연결해 주고 운영도 도와줘요. 학기 초 공문과 교육청 누리집에서 ‘국제교류’나 ‘국제공동수업’을 찾아보세요. 인천은 동아시아국제교육원, 서울은 국제공동수업 사업이 있어요.'},
- {h:'학교 연결 사이트', p:'가입 조건과 비용은 바뀔 수 있으니 가입할 때 확인해 주세요.', links:[
-   ['British Council Partner Finder','https://www.britishcouncil.org/school-resources/partner/find-partner','나라, 학생 나이, 주제로 파트너 학교를 검색해요. 무료이고, 학교장 확인서를 요구할 수 있어요.'],
-   ['Class2Class','https://class2class.org','진행 중인 프로젝트에 학급 단위로 참여하며 다른 나라 학급과 연결돼요. 교사와 학생 모두 무료예요.'],
-   ['iEARN','https://iearn.org','여러 나라 교사가 여는 프로젝트에 참여해요. 참가비는 사이트에 나와 있지 않으니 가입 전에 물어보세요.'],
-   ['PenPal Schools','https://www.penpalschools.com','또래와 주제별로 영어 글을 주고받아요. 무료이고, 학급 교류보다 영어 쓰기에 알맞아요.'],
- ]},
- {h:'아는 사람에게 부탁하기', p:'해외에 사는 동료 교사나 지인, 재외 한국학교, 한글학교에 먼저 물어보세요. 한국어로 이야기할 수 있어 첫 교류로 부담이 적어요.'},
+ {h:'모집 중인 프로젝트에 참여하기', p:'처음이라면 여기부터 보세요. 이미 열린 프로젝트에 들어가면 상대 학교를 직접 찾지 않아도 돼요.', steps:[
+   'Class2Class에 가입하고 이메일을 확인해요. 한국어로도 볼 수 있어요.',
+   '우리 학급을 소개하고, 학생 나이와 주제가 맞는 프로젝트를 골라 참여해요.',
+   '맞는 것이 없으면 프로젝트를 새로 만들고 모집 글을 올려요.'], links:[
+   ['Class2Class','https://class2class.org','어느 나라 교사나 가입해 다른 나라 학급과 프로젝트를 함께해요. 교사와 학생 모두 무료이고, 학생은 교사를 통해서만 참여해요.'],
+   ['PenPal Schools','https://www.penpalschools.com','또래와 영어 글을 주고받아요. 무료이고, 학급끼리 만나기보다 영어 쓰기에 알맞아요.'],
+ ], go:[['mail/post','모집 글 쓰기']]},
+ {h:'학교를 찾아 직접 제안하기', p:'원하는 나라나 주제가 뚜렷할 때 좋아요. 두세 곳에 함께 제안해 두세요.', links:[
+   ['British Council Partner Finder','https://school-partner-finder.britishcouncil.org/','나라, 학생 나이, 주제로 학교를 검색하고 메시지를 보내요. 무료이고, 학교장 확인서를 요구할 수 있어요.'],
+ ], go:[['mail/intro','첫 제안 메일 쓰기'],['docs/principal','학교장 확인서 쓰기']]},
+ {h:'교육청 사업 신청하기', p:'학교를 연결해 주고 운영도 도와줘요. 학기 초에 공문과 교육청 누리집에서 ‘국제교류’, ‘국제공동수업’을 찾아보고, 보이지 않으면 교육청 국제교육 담당 부서에 물어보세요.'},
+ {h:'아는 사람에게 부탁하기', p:'해외에 사는 동료 교사나 지인, 재외 한국학교, 한글학교에 물어보세요. 한국어로 이야기할 수 있어 첫 교류로 부담이 적어요.'},
+ {h:'답이 오지 않을 때', p:'2주쯤 기다렸다가 한 번 더 보내세요. 그래도 답이 없으면 그 학교는 접어 두고, 모집 글을 올리거나 모집 중인 프로젝트에 참여해 보세요.', go:[['mail/again','다시 보내는 메일 쓰기']]},
+];
+const CHECKED = '2026년 12월';   // 아래 사이트들을 마지막으로 열어 본 때
+/* 자료 나누는 곳: [이름, 주소, 알맞은 때, 켜고 끌 설정] */
+const SHARE = [
+ ['Padlet','https://padlet.com','사진, 글, 질문을 한 화면에 모아 볼 때','공유 설정에서 ‘Publish to profile and web’(누구나 보게 공개)은 끄고, ‘Require password’(비밀번호)가 보이면 켜요. 비밀번호는 링크와 따로 알려 주세요. 비밀번호를 아는 사람은 누구나 볼 수 있으니, 학생을 알아볼 수 있는 자료는 올리지 않아요. 무료 계정은 보드를 3개까지 만들 수 있어요.'],
+ ['Google 드라이브','https://drive.google.com','받을 사람을 정해 두고 파일을 나눌 때','폴더를 파트너 선생님 이메일에만 공유하고, ‘링크가 있는 모든 사용자’로 바꾸지 않아요. 학교 계정은 학교 밖 공유가 막혀 있기도 해요.'],
+ ['YouTube','https://www.youtube.com','학생 얼굴과 목소리가 없는 학교나 동네 영상을 보낼 때','‘일부 공개’로 올려도 링크를 아는 사람은 누구나 볼 수 있어요.'],
 ];
 const AGENDA = [['5분','인사와 소개'],['10분','하고 싶은 활동과 기대하는 점'],['10분','일정, 플랫폼, 개인정보 규칙'],['5분','다음에 할 일과 연락 방법']];
 const ASKS = [
@@ -536,18 +565,18 @@ const PROJECTS = [
   inc:['rel'], ib:['who','place'], myp:['identity','space'], gced:['identity'], sdg:[],
   std:['4영02-05','6영02-04','4사01-01','4사09-02','6국06-03','4국06-03','4인세01-01','6인세01-01',
    '9영02-03','9사(지리)07-02','9국06-03','10공영1-02-01','12실영01-03','10공국1-06-02'],
-  flow:[['무엇을 보여 줄까','교실, 급식, 운동장, 동네 가운데 세 가지를 고르고 영어 문장 세 개 준비하기'],['만들기','모둠마다 1분 영상을 찍거나 사진 네 장에 문장 붙이기'],['보내고 받기','플랫폼에 올리고 상대 반의 소개 보기'],['답장','궁금한 것을 질문 세 개로 보내고, 받은 질문에 답하기']],
-  out:'소개 영상, 질문과 답',
+  flow:[['무엇을 보여 줄까','교실, 급식, 운동장, 동네 가운데 세 가지를 고르고 영어 문장 세 개 준비하기'],['만들기','사진 세 장에 문장을 하나씩 붙이고, 마지막에 질문 하나 더하기. 익숙해지면 1분 영상으로 바꾸기'],['보내고 받기','플랫폼에 올리고 상대 반의 소개 보기'],['답장','받은 질문에 답하고, 더 궁금한 것이 있으면 이어서 묻기']],
+  out:'사진이나 영상, 질문과 답',
   goalKo:'서로의 학교와 동네를 소개하고 질문을 주고받으며 첫 인연을 맺는다',
   goalEn:'introduce our schools and neighborhoods to each other and exchange questions as a first step',
   hi:{q:'우리 학교의 하루를 처음 보는 또래에게 어떻게 보여 줄까?',
-   flow:[['무엇을 보여 줄까','수업, 동아리, 급식, 동네 가운데 모둠마다 하나씩 맡고 영어 설명 다섯 문장 쓰기'],['만들기','1~2분 영상을 찍고 영어 자막 넣기'],['보내고 받기','플랫폼에 올리고 상대 학급의 소개 보기'],['답장','궁금해진 점을 질문 세 개로 보내고, 받은 질문에 답하기']]}},
+   flow:[['무엇을 보여 줄까','수업, 동아리, 급식, 동네 가운데 모둠마다 하나씩 맡고 영어 설명 다섯 문장 쓰기'],['만들기','1~2분 영상을 찍어 영어 자막을 넣고, 마지막에 질문 하나 더하기'],['보내고 받기','플랫폼에 올리고 상대 학급의 소개 보기'],['답장','받은 질문에 답하고, 더 궁금해진 점을 이어서 묻기']]}},
  {id:'lunch', t:'급식 비교하기', en:"What's for Lunch?", how:['sharing photos of our lunches and questions','점심 사진과 질문 주고받기'], band:['34','56','mid','high'], meet:false, len:'short',
   deep:'음식의 차이를 기후, 종교, 산업과 연결한 짧은 보고서로 정리해요.',
   q:'우리 급식과 너희 점심, 무엇이 같고 무엇이 다를까?',
-  inc:[], ib:['express','planet'], myp:['express','global'], gced:['identity','connect'], sdg:[12],
+  inc:[], ib:['express','planet'], myp:['express','global'], gced:['identity','connect'], sdg:[],
   std:['4사03-02','6사10-02','6영02-07','4영02-08','9기가02-02','9사(일사)02-03','9영02-03','10통사1-04-01','10공영1-02-02'],
-  flow:[['일주일 급식 기록','사진이나 그림에 음식 이름을 영어로 적기'],['보내고 비교하기','상대 반의 점심을 보고 영어로 묻고 답하며 같은 점과 다른 점 찾기'],['이유 찾기','기후, 종교, 문화와 연결해 왜 다른지 이야기하기'],['우리 반 추천 메뉴','상대 반에 추천하고 싶은 한국 음식 하나 소개하기']],
+  flow:[['일주일 급식 기록','사진이나 그림에 음식 이름을 영어로 적기'],['보내고 비교하기','상대 반의 점심을 보고 짧은 영어 문장으로 묻고 답하며 같은 점과 다른 점 찾기'],['이유 찾기','기후, 종교, 문화와 연결해 왜 다른지 이야기하기'],['우리 반 추천 메뉴','상대 반에 추천하고 싶은 한국 음식 하나 소개하기']],
   out:'급식 비교표, 추천 음식 카드',
   goalKo:'서로의 점심을 비교하며 음식 문화의 다름을 즐겁게 이해한다',
   goalEn:'compare our school lunches and enjoy learning about each other\'s food culture',
@@ -1087,20 +1116,189 @@ const SYN = {
 };
 
 /* ---------- 메일 ----------  {이름} 자리는 입력칸에서 채워집니다. */
+/* 주제마다 학생이 쓸 문장 [영어, 우리말]. ?로 끝나면 묻는 문장. h는 중·고등학교에서 바꿔 쓸 문장 */
+const SAY = {
+ hello: {s:[
+  ["This is our ______. (library, playground)", "여기는 우리 ______(이)야. (도서관, 운동장)"],
+  ["We ______ here. (play soccer, read books)", "우리는 여기서 ______. (축구를 해, 책을 읽어)"],
+  ["My favorite place at school is ______. (the library, the playground)", "학교에서 내가 가장 좋아하는 곳은 ______(이)야. (도서관, 운동장)"],
+  ["What does your school look like?", "너희 학교는 어떻게 생겼어?"],
+  ["What do you do after school?", "학교가 끝나면 뭐 해?"]], h:[
+  ["We chose to show you ______ because ______.", "우리가 ______을(를) 고른 까닭은 ______."],
+  ["On a typical day, we ______.", "보통 우리는 하루에 ______."],
+  ["Something you might not expect is ______.", "아마 뜻밖일 만한 것은 ______(이)야."],
+  ["How is your school day different from ours?", "너희의 하루는 우리와 어떻게 달라?"],
+  ["What would you change about your school?", "너희 학교에서 바꾸고 싶은 것은 뭐야?"]]},
+ lunch: {s:[
+  ["Today we had ______ for lunch.", "오늘 점심으로 ______을(를) 먹었어."],
+  ["It is made with ______.", "______(으)로 만들었어."],
+  ["It tastes ______. (sweet, salty, spicy)", "맛이 ______. (달아, 짜, 매워)"],
+  ["What did you have for lunch?", "너는 점심으로 뭘 먹었어?"],
+  ["Do you eat at school or at home?", "점심은 학교에서 먹어, 집에서 먹어?"]], h:[
+  ["Our lunch today was ______, made with ______.", "오늘 점심은 ______(으)로 만든 ______(이)었어."],
+  ["We eat this because ______.", "우리가 이 음식을 먹는 까닭은 ______."],
+  ["One difference I noticed is ______.", "내가 찾은 다른 점 하나는 ______(이)야."],
+  ["Who plans your school lunches?", "너희 점심 식단은 누가 짜?"],
+  ["Are there foods some students cannot eat?", "먹지 못하는 음식이 있는 학생도 있어?"]]},
+ day: {s:[
+  ["I get up at ______.", "나는 ______시에 일어나."],
+  ["I go to school at ______.", "나는 ______시에 학교에 가."],
+  ["After school, I ______. (play soccer, read books)", "학교가 끝나면 나는 ______. (축구를 해, 책을 읽어)"],
+  ["What time do you get up?", "너는 몇 시에 일어나?"],
+  ["What do you do in the evening?", "저녁에는 뭐 해?"]]},
+ song: {s:[
+  ["This game is called ______.", "이 놀이의 이름은 ______(이)야."],
+  ["First, ______. Then, ______. (make a circle, sing together)", "먼저 ______. 그다음에 ______. (동그랗게 서, 함께 노래해)"],
+  ["You win when you ______. (catch everyone)", "______ 이겨. (모두 잡으면)"],
+  ["Can you show us your favorite game?", "너희가 좋아하는 놀이를 보여 줄래?"],
+  ["Did you like our song?", "우리 노래 마음에 들었어?"]]},
+ art: {s:[
+  ["I drew ______.", "나는 ______을(를) 그렸어."],
+  ["This place is special because ______.", "이곳이 특별한 까닭은 ______."],
+  ["I used the color ______ to show ______.", "______을(를) 나타내려고 ______색을 썼어."],
+  ["What did you draw?", "너는 무엇을 그렸어?"],
+  ["How does my picture make you feel?", "내 그림을 보면 어떤 느낌이 들어?"]], h:[
+  ["My work shows ______.", "내 작품은 ______을(를) 나타내."],
+  ["I chose this scene because ______.", "이 장면을 고른 까닭은 ______."],
+  ["The ______ in your work reminds me of ______.", "네 작품의 ______을(를) 보니 ______이(가) 떠올라."],
+  ["What did you want people to feel?", "사람들이 무엇을 느끼기를 바랐어?"],
+  ["Why did you choose these colors?", "왜 이 색들을 골랐어?"]]},
+ heritage: {s:[
+  ["This is ______ in our town.", "여기는 우리 동네의 ______(이)야."],
+  ["You can see ______ here.", "여기서 ______을(를) 볼 수 있어."],
+  ["The best time to visit is ______.", "가장 좋을 때는 ______(이)야."],
+  ["What place do you want to show us?", "우리에게 보여 주고 싶은 곳은 어디야?"],
+  ["How old is it?", "얼마나 오래된 거야?"]], h:[
+  ["Not many visitors know about ______.", "______을(를) 아는 여행객은 많지 않아."],
+  ["People here value this place because ______.", "이곳 사람들이 여기를 아끼는 까닭은 ______."],
+  ["When you visit, please ______.", "이곳에 올 때는 ______."],
+  ["What would you do with one day in our town?", "우리 동네에서 하루를 보낸다면 뭘 하고 싶어?"],
+  ["How do local people feel about tourists?", "그곳 주민들은 여행객을 어떻게 생각해?"]]},
+ book: {s:[
+  ["My favorite part is when ______.", "내가 가장 좋아하는 장면은 ______."],
+  ["I felt ______ because ______.", "______해서 ______한 기분이 들었어."],
+  ["In my story, ______ happens next.", "내 이야기에서는 다음에 ______."],
+  ["Which part did you like?", "너는 어떤 장면이 좋았어?"],
+  ["What do you think happens next?", "다음에 무슨 일이 일어날 것 같아?"]]},
+ weather: {s:[
+  ["Today it is ______ in our city.", "오늘 우리 도시는 날씨가 ______."],
+  ["The temperature is ______ degrees Celsius.", "기온은 섭씨 ______도야."],
+  ["We wear ______ in this weather.", "이런 날씨에는 ______을(를) 입어."],
+  ["What is the weather like today?", "오늘 날씨는 어때?"],
+  ["Does it snow in your city?", "너희 도시에는 눈이 와?"]]},
+ rules: {s:[
+  ["In our class, we always ______. (help each other)", "우리 반은 언제나 ______. (서로 도와)"],
+  ["We never ______. (run in the hallway)", "우리는 절대로 ______. (복도에서 뛰지 않아)"],
+  ["When we fight, we ______. (talk and say sorry)", "다투면 우리는 ______. (이야기하고 사과해)"],
+  ["What is the most important rule in your class?", "너희 반에서 가장 중요한 규칙은 뭐야?"],
+  ["How do you make up with a friend?", "친구와 어떻게 화해해?"]]},
+ waste: {s:[
+  ["We threw away ______ kilograms this week.", "이번 주에 우리는 ______kg을 버렸어."],
+  ["Most of it was ______.", "대부분은 ______(이)었어."],
+  ["Our promise is to ______. (use less paper)", "우리의 약속은 ______(이)야. (종이를 덜 쓰는 것)"],
+  ["What do you throw away the most?", "너희는 무엇을 가장 많이 버려?"],
+  ["Was it hard to keep your promise?", "약속을 지키기 어려웠어?"]], h:[
+  ["We found that ______ percent of our waste was ______.", "우리가 버린 것의 ______%가 ______(이)었어."],
+  ["The main cause was ______.", "가장 큰 원인은 ______(이)었어."],
+  ["Our goal is to cut ______ by ______ percent.", "우리의 목표는 ______을(를) ______% 줄이는 거야."],
+  ["What rules does your city have about waste?", "너희 도시에는 쓰레기에 관한 어떤 규칙이 있어?"],
+  ["What worked best for your class?", "너희 반에서는 무엇이 가장 효과가 있었어?"]]},
+ news: {s:[
+  ["This news is about ______.", "이 뉴스는 ______에 관한 거야."],
+  ["The headline says ______.", "제목에는 ______(이)라고 쓰여 있어."],
+  ["I think it is true because ______.", "사실이라고 생각해. 왜냐하면 ______."],
+  ["Did you see this news in your country?", "너희 나라에서도 이 뉴스를 봤어?"],
+  ["What did your news say?", "너희 뉴스는 뭐라고 했어?"]], h:[
+  ["Both articles report that ______.", "두 기사 모두 ______(이)라고 전해."],
+  ["Our article focuses on ______, while yours focuses on ______.", "우리 기사는 ______에, 너희 기사는 ______에 초점을 맞춰."],
+  ["The source of this information is ______.", "이 정보의 출처는 ______(이)야."],
+  ["Why do you think the headlines are different?", "제목이 왜 다르다고 생각해?"],
+  ["Which source do you trust more, and why?", "어느 쪽을 더 믿어? 왜?"]]},
+ ai: {s:[
+  ["I use AI when I ______. (look up new words)", "나는 ______ AI를 써. (새 낱말을 찾을 때)"],
+  ["I think it is okay to use AI for ______.", "______에는 AI를 써도 된다고 생각해."],
+  ["It is not okay to ______. (copy the answer)", "______은 안 된다고 생각해. (답을 베끼는 것)"],
+  ["Do you use AI at school?", "너희는 학교에서 AI를 써?"],
+  ["What rule should we make together?", "우리가 함께 어떤 규칙을 만들면 좋을까?"]], h:[
+  ["In my opinion, students should ______.", "나는 학생들이 ______해야 한다고 생각해."],
+  ["One reason is that ______.", "한 가지 이유는 ______."],
+  ["Some people say ______, but ______.", "______(이)라고 말하는 사람도 있지만, ______."],
+  ["What rules does your school have about AI?", "너희 학교에는 AI에 관한 어떤 규칙이 있어?"],
+  ["Where would you draw the line?", "너라면 어디까지 괜찮다고 할 거야?"]]},
+ problem: {s:[
+  ["We chose the problem of ______.", "우리는 ______ 문제를 골랐어."],
+  ["In our town, ______.", "우리 동네에서는 ______."],
+  ["We can help by ______. (picking up trash)", "우리는 ______(으)로 도울 수 있어. (쓰레기 줍기)"],
+  ["Do you have this problem, too?", "너희에게도 이 문제가 있어?"],
+  ["What can we do together?", "우리가 함께 무엇을 할 수 있을까?"]], h:[
+  ["The problem we chose is ______ because ______.", "우리가 고른 문제는 ______(이)야. 왜냐하면 ______."],
+  ["In our country, it affects ______.", "우리나라에서 이 문제는 ______에게 영향을 줘."],
+  ["One solution people have tried is ______.", "사람들이 해 본 해결 방법 하나는 ______(이)야."],
+  ["How does this problem look in your country?", "너희 나라에서는 이 문제가 어떤 모습이야?"],
+  ["What could our two classes realistically do?", "두 학급이 실제로 할 수 있는 일은 무엇일까?"]]},
+ words: {s:[
+  ["The Korean word ______ has no exact match in English.", "우리말 ______에 꼭 맞는 영어 낱말은 없어."],
+  ["We use it when ______.", "우리는 ______할 때 이 말을 써."],
+  ["It feels a little like ______, but ______.", "______와(과) 조금 비슷하지만, ______."],
+  ["Is there a similar word in your language?", "너희 말에도 비슷한 낱말이 있어?"],
+  ["Who would you say this word to?", "이 말은 누구에게 써?"]]},
+ music: {s:[
+  ["I have been listening to ______ a lot lately.", "요즘 ______을(를) 자주 들어."],
+  ["I like it because the ______ is ______.", "______이(가) ______해서 좋아해."],
+  ["This traditional song is about ______.", "이 전통 음악은 ______에 관한 노래야."],
+  ["What did you notice first in our song?", "우리 노래에서 무엇이 가장 먼저 귀에 들어왔어?"],
+  ["When do people listen to this kind of music?", "사람들은 이런 음악을 언제 들어?"]]},
+ myth: {s:[
+  ["I used to think that ______.", "나는 ______(이)라고 생각했어."],
+  ["I got that idea from ______.", "그 생각은 ______에서 얻었어."],
+  ["That is partly true, but ______.", "일부는 맞지만, ______."],
+  ["Is it true that ______, or does it depend on the person?", "______(이)라는 게 사실이야, 아니면 사람마다 달라?"],
+  ["What do people often get wrong about your country?", "사람들이 너희 나라를 두고 자주 오해하는 것은 뭐야?"]]},
+ story: {s:[
+  ["The line that stayed with me is ______.", "마음에 남은 문장은 ______(이)야."],
+  ["I think it means ______ because ______.", "이 문장은 ______(이)라는 뜻 같아. 왜냐하면 ______."],
+  ["Your reading made me think about ______.", "너희 해석을 읽고 ______을(를) 생각하게 됐어."],
+  ["Which part was hard to understand?", "어느 부분이 이해하기 어려웠어?"],
+  ["How would people in your country see this character?", "너희 나라 사람들은 이 인물을 어떻게 볼까?"]]},
+ goods: {s:[
+  ["My ______ was made in ______.", "내 ______은(는) ______에서 만들어졌어."],
+  ["It is made there because ______.", "그곳에서 만드는 까닭은 ______."],
+  ["Before I buy something, I will check ______.", "앞으로 물건을 사기 전에 ______을(를) 확인할 거야."],
+  ["Where was yours made?", "네 것은 어디에서 만들어졌어?"],
+  ["What matters most to you when you buy something?", "물건을 살 때 무엇이 가장 중요해?"]]},
+ climate: {s:[
+  ["The average temperature in our city rose by ______ degrees from ______ to ______.", "우리 도시의 평균 기온은 ______년부터 ______년까지 ______도 올랐어."],
+  ["Our data comes from ______.", "자료의 출처는 ______(이)야."],
+  ["One effect we can see is ______.", "눈에 띄는 영향 하나는 ______(이)야."],
+  ["What trend do you see in your graph?", "너희 그래프에서는 어떤 변화가 보여?"],
+  ["What is your city doing about it?", "너희 도시는 무엇을 하고 있어?"]]},
+ debate: {s:[
+  ["We believe that ______.", "우리는 ______(이)라고 생각합니다."],
+  ["The evidence shows that ______.", "근거에 따르면 ______."],
+  ["I see your point, but ______.", "무슨 말인지 알겠지만, ______."],
+  ["Could you explain what you mean by ______?", "______(이)라는 말이 무슨 뜻인지 설명해 줄래요?"],
+  ["What evidence supports your idea?", "그 생각을 뒷받침하는 근거는 무엇인가요?"]]}
+};
+
 const MF = {   // 입력칸 이름과 예시
- name:['내 이름','영문으로, 이름 다음에 성'], school:['우리 학교','예: ○○ Elementary School'], city:['도시','예: Incheon'], grade:['학년','예: 5'], n:['학생 수','예: 24'], email:['내 이메일','예: name@school.kr'],
- partner:['파트너 선생님','Ms. 또는 Mr.와 성'], where:['상대 학교를 알게 된 곳','예: Class2Class'], project:['주제 이름','예: Hello from Our School'], goal:['목표','예: introduce our schools to each other'], period:['교류 기간','예: March to May'], platform:['플랫폼','예: Padlet'],
+ name:['내 이름','영문으로, 이름 다음에 성'], school:['우리 학교','예: ○○ Elementary School'], city:['도시','예: Incheon'], grade:['학년','예: 5'], n:['학생 수','예: 24'],
+ age:['학생 나이(만)','학년을 쓰면 저절로 들어가요'], partner:['파트너 선생님','예: Ms. Garcia'], where:['상대 학교를 알게 된 곳','예: Class2Class'], project:['주제 이름','예: Hello from Our School'], goal:['목표','예: introduce our schools to each other'], period:['교류 기간','예: March to May'], platform:['플랫폼','예: Padlet'],
  until:['자료를 지울 날짜',''], date:['날짜','예: March 12'], link:['링크','예: https://…'], ktime:['한국 날짜와 시각','예: March 12, 10:00'], ptime:['상대 학교 날짜와 시각','예: March 12, 08:00'], ttime:['연결 시험 시각(한국)','예: 15:30'], memory:['학생들이 기억할 활동','예: the video you made for us'],
  how:['교류 방법',''],
 };
 /* 날짜·링크처럼 메일마다 달라지는 칸. 나머지는 모든 메일이 함께 씁니다. */
+/* 비워 두면 들어가는 말 [영어, 우리말]. 첫 연락에서는 몰라도 되는 칸 */
+const FREE = {
+ intro:{partner:['colleague','파트너'], where:0, age:0, goal:["learn about each other's schools and daily lives",'서로의 학교와 생활을 알아 간다'], how:0},
+ post:{how:0, age:0},
+};
 const OWN = ['date','link','ktime','ptime','ttime','memory'];
 const MAILS = [
  {id:'intro', t:'첫 제안', sub:'Classroom exchange with {school} in Korea',
   en:`Dear {partner},
 
-My name is {name}, and I teach grade {grade} at {school} in {city}, South Korea. I have {n} students.
-I found your school through {where}, and I would love to start a small online exchange between our classes.
+My name is {name}, and I teach grade {grade}<<age: (ages {age})>> at {school} in {city}, South Korea. I have {n} students.
+<<where:I found your school through {where}, and >>I would love to start a small online exchange between our classes.
 
 Here is what I have in mind:
 - Project: {project}
@@ -1108,19 +1306,18 @@ Here is what I have in mind:
 - Period: {period}
 - How: {how}
 
-My students are learning English, and they love asking questions.
+My students are learning English, so we would like to keep the language simple.
 I am happy to change the topic or the schedule to suit your class.
 
-If you are interested, I would love to hear from you. We can plan the details together.
+If you are interested, please let me know. We can plan the details together.
 
 Warm regards,
 {name}
-{school}, {city}, South Korea
-{email}`,
+{school}, {city}, South Korea`,
   ko:`{partner} 선생님께
 
-저는 한국 {city}의 {school}에서 {grade}학년을 가르치는 {name}입니다. 우리 반은 {n}명입니다.
-{where}에서 선생님 학교를 알게 되었고, 두 학급이 작은 온라인 교류를 해 보면 좋겠다고 생각했습니다.
+저는 한국 {city}의 {school}에서 {grade}학년<<age:(만 {age}세)>>을 가르치는 {name}입니다. 우리 반은 {n}명입니다.
+<<where:{where}에서 선생님 학교를 알게 되었고, >>두 학급이 작은 온라인 교류를 해 보면 좋겠다고 생각했습니다.
 
 제가 생각한 내용입니다.
 - 주제: {project}
@@ -1128,14 +1325,34 @@ Warm regards,
 - 기간: {period}
 - 방법: {how}
 
-학생들은 영어를 배우고 있고, 질문하는 것을 좋아합니다.
+학생들이 영어를 배우는 중이라 쉬운 말로 주고받으면 좋겠습니다.
 주제나 일정은 선생님 반에 맞춰 바꿀 수 있습니다.
 
-관심이 있으시면 답을 주시기 바랍니다. 자세한 내용은 함께 정하면 좋겠습니다.
+관심이 있으시면 알려 주시기 바랍니다. 자세한 내용은 함께 정하면 좋겠습니다.
 
 {name} 드림
-{school}, 한국 {city}
-{email}`},
+{school}, 한국 {city}`},
+ {id:'post', t:'모집 글', sub:'Looking for a partner class: {project}',
+  en:`Hello! I teach grade {grade}<<age: (ages {age})>> at {{an elementary|a secondary}} school in South Korea, and I have {n} students.
+We are looking for a partner class of a similar age for a small online exchange.
+
+- Project: {project}
+- Period: {period}
+- How: {how}
+- Language: simple English
+
+We would like to start small, and we can adjust the topic and the dates.
+If this sounds good for your class, please send me a message here.`,
+  ko:`안녕하세요. 한국의 {{초등학교|중·고등학교}}에서 {grade}학년<<age:(만 {age}세)>>을 가르치고 있고, 학생은 {n}명입니다.
+작은 온라인 교류를 함께할 비슷한 나이의 학급을 찾고 있습니다.
+
+- 주제: {project}
+- 기간: {period}
+- 방법: {how}
+- 언어: 쉬운 영어
+
+작게 시작하고 싶고, 주제와 날짜는 조정할 수 있습니다.
+선생님 반과 맞을 것 같으면 여기로 메시지를 보내 주세요.`},
  {id:'again', t:'다시 보내기', sub:'Following up: classroom exchange with {school}',
   en:`Dear {partner},
 
@@ -1160,7 +1377,7 @@ Best wishes,
 
 {name} 드림
 {school}, 한국 {city}`},
- {id:'adjust', lab:{date:'회의하고 싶은 날짜'}, t:'일정과 방법 정하기', sub:'Planning our exchange: dates and tools',
+ {id:'adjust', lab:{date:'화상 회의를 할 수 있는 날짜'}, t:'일정 정하기', sub:'Planning our exchange: dates and tools',
   en:`Dear {partner},
 
 Thank you for joining us! My students are excited to meet your class.
@@ -1170,7 +1387,7 @@ To help us plan, could you share:
 2. The platforms your school allows (we usually use {platform})
 3. Your school’s rules on sharing student photos and videos
 
-Before the students meet, could the two of us have a 30-minute video call on {date}?
+We can plan everything by email. If it is easier to talk, I am also free for a 30-minute video call on {date}.
 For reference, Korea is nine hours ahead of UTC.
 
 Best wishes,
@@ -1184,11 +1401,11 @@ Best wishes,
 2. 학교에서 쓸 수 있는 플랫폼(저희가 주로 쓰는 것: {platform})
 3. 학생 사진과 영상 공유에 관한 학교 규정
 
-학생들이 만나기 전에 {date}에 둘이서 30분쯤 화상 회의를 할 수 있을까요?
+모두 메일로 정해도 괜찮습니다. 이야기하는 편이 편하시면 {date}에 30분쯤 화상으로 만날 수도 있습니다.
 한국은 UTC보다 9시간 빠릅니다.
 
 {name} 드림`},
- {id:'privacy', t:'개인정보 규칙 맞추기', sub:'Student privacy in our exchange',
+ {id:'privacy', t:'개인정보 규칙', sub:'Student privacy in our exchange',
   en:`Dear {partner},
 
 Before we start, I would like to agree on how we handle student information.
@@ -1313,6 +1530,7 @@ const PHRASES = [
  ['Could we move it to next week?','다음 주로 옮길 수 있을까요?'],
  ['We are on holiday from [시작 날짜] to [끝 날짜].','[시작 날짜]부터 [끝 날짜]까지 방학입니다.'],
  ['Is the schedule still okay for you?','일정은 아직 괜찮으신가요?'],
+ ['Thank you for your kind reply. We have already found a partner class for this term, but I hope we can work together another time.','답장 고맙습니다. 이번 학기 파트너를 이미 찾았는데, 다음에 함께할 수 있으면 좋겠습니다.'],
  ['My students loved your videos.','학생들이 영상을 정말 좋아했어요.'],
 ];
 
@@ -1376,9 +1594,16 @@ const DOCS = [
    <p class="r" style="margin-top:28px">&emsp;&emsp;월&emsp;&emsp;일&emsp;이름 <span class="hand"></span></p>` : `<h3>우리 반 온라인 교류 약속</h3>
    <ul><li>집 주소, 전화번호, 비밀번호는 말하지 않아요.</li><li>친구의 얼굴이나 화면을 찍거나 다른 곳에 올리지 않아요.</li><li>우리와 다른 점을 놀리지 않고, 궁금하면 예의 있게 물어봐요.</li><li>친구가 보낸 글과 영상에는 꼭 답해요.</li><li>불편하거나 이상한 일이 생기면 바로 선생님께 말해요.</li></ul>
    <p class="r" style="margin-top:28px">&emsp;&emsp;월&emsp;&emsp;일&emsp;이름 <span class="hand"></span></p>`; }},
+ {id:'sheet', t:'주제 활동지', d:'고른 주제의 영어 문장과 비교표가 든 학생용 한 장', size:'12.5pt', groups:[G('',['pick','주제','','','pick'])],
+  doc(){ const p=picked(); if(!p) return '<h3>주제 활동지</h3><p class="c">주제를 고르면 활동지가 만들어져요.</p>';
+   const B=S.pickBand||S.band, r=sayOf(p,p.band.includes(B)?B:p.band[0]).map(([en,ko])=>[en.replace(/_+/g,'_'.repeat(16)),ko.replace(/_+/g,'___')]), line='<p style="border-bottom:1px solid;height:2em"></p>';
+   return `<h3>${esc(p.t)}</h3><p class="r">별명 <span class="hand"></span></p><p><b>생각할 질문</b> ${esc(p.q)}</p>
+   <h4>우리를 소개해요</h4>${PAIR(r.filter(x=>!isAsk(x)))}<h4>친구에게 물어봐요 (하나를 골라요)</h4>${PAIR(r.filter(isAsk))}
+   <h4>친구의 자료를 보고 찾아요</h4><table><tr><th style="width:50%">비슷한 점</th><th style="width:50%">다른 점</th></tr><tr><td><br><br><br><br><br></td><td><br><br><br><br><br></td></tr></table>
+   <h4>더 묻고 싶은 것</h4>${line.repeat(3)}`; }},
  {id:'cards', t:'소개·질문 카드', d:'학생들이 빈칸을 채워 쓰는 영어 문장', size:'12.5pt', doc(){ const line='<p style="border-bottom:1px solid;height:2em"></p>'; return hi() ? `<h3>소개·질문 카드</h3><h4>나를 소개해요</h4>${PAIR([['Hi! You can call me ______________. (nickname)','안녕! 나를 ___(이)라고 불러 줘. (별명)'],[`I am a ${S.band==='mid'?'middle':'high'} school student in Korea.`,`나는 한국의 ${S.band==='mid'?'중':'고등'}학생이야.`],['In my free time, I usually ______________.','시간이 나면 나는 주로 ___을(를) 해.'],['These days, I am interested in ______________.','요즘 나는 ___에 관심이 있어.'],['One thing I like about my town is ______________.','우리 동네에서 좋은 점 하나는 ___(이)야.']])}
    <h4>친구에게 물어봐요</h4>${PAIR([['What does a typical school day look like for you?','학교에서 보내는 하루는 보통 어때?'],['What do you usually do after school?','학교가 끝나면 보통 뭘 해?'],['What music or shows are popular with your friends?','친구들 사이에서 어떤 음악이나 방송이 인기야?'],['What do people often get wrong about your country?','사람들이 너희 나라를 두고 자주 오해하는 것은 뭐야?'],['What issue do students in your country care about?','너희 나라 학생들은 어떤 문제에 관심이 많아?'],['Can you teach us a useful phrase in your language?','너희가 쓰는 말에서 쓸모 있는 표현 하나를 가르쳐 줄래?']])}
-   <h4>우리 모둠이 만든 질문</h4>${line.repeat(3)}` : `<h3>소개·질문 카드</h3><h4>나를 소개해요</h4>${PAIR([['Hello! You can call me ______________. (nickname)','안녕! 나를 ___(이)라고 불러 줘. (별명)'],['I am in grade ______________.','나는 ___학년이야.'],['I am good at ______________.','나는 ___을(를) 잘해.'],['I like ______________.','나는 ___을(를) 좋아해.'],['My favorite food is ______________.','내가 가장 좋아하는 음식은 ___(이)야.']])}
+   <h4>우리 모둠이 만든 질문</h4>${line.repeat(3)}` : `<h3>소개·질문 카드</h3><h4>나를 소개해요</h4>${PAIR([['Hello! You can call me ______________. (nickname)','안녕! 나를 ___(이)라고 불러 줘. (별명)'],['I am in grade ______________.','나는 ___학년이야.'],['I am good at ______________. (drawing, soccer)','나는 ___을(를) 잘해. (그림, 축구)'],['I like ______________.','나는 ___을(를) 좋아해.'],['My favorite food is ______________.','내가 가장 좋아하는 음식은 ___(이)야.']])}
    <h4>친구에게 물어봐요</h4>${PAIR([['What time does your school start?','학교는 몇 시에 시작해?'],['What do you eat for lunch at school?','학교에서 점심으로 뭘 먹어?'],['What games do you play at school?','학교에서 무슨 놀이를 해?'],['What is your favorite subject?','가장 좋아하는 과목은 뭐야?'],['What is a famous place in your town?','너희 동네에서 유명한 곳은 어디야?'],['Can you teach us one word in your language?','너희가 쓰는 말에서 낱말 하나를 가르쳐 줄래?']])}
    <h4>우리 모둠이 만든 질문</h4>${line.repeat(3)}`; }},
  {id:'meeting', t:'사전 회의 대본', d:'파트너 선생님과 30분 동안 나눌 영어 문장', doc(){ return `<h3>사전 회의 대본 (30분)</h3>${HAND}
@@ -1471,6 +1696,8 @@ const bandName = b => BANDS[b];
 const LV = t => !hi() ? t : t.replace(/초등학교/g,BANDS[S.band]).replace(/Elementary School|Primary School/g,S.band==='mid'?'Middle School':'High School').replace(/Grade 5/g,S.band==='mid'?'Grade 8':'Grade 10').replace(/5학년/g,S.band==='mid'?'2학년':'1학년');
 /* 주제: 중·고등학교에서는 hi 에 적은 내용으로 바꿔 보여 준다 */
 const pj = (id, b=S.band) => { const p = PROJECTS.find(p => p.id===id); if(!p||!p.hi) return p; return isHi(p.band.includes(b)?b:p.band[0]) ? {...p, ...p.hi} : p; };
+const sayOf = (p, b) => { const x=SAY[p.id]; return x.h && isHi(b) ? x.h : x.s; };
+const isAsk = r => /\?/.test(r[0]);
 const picked = () => pj(S.pick, S.pickBand||S.band);
 const dateKo = x => { const [y,m,d]=x.split('-'); return `${y}년 ${+m}월 ${+d}일`; };
 const dateEn = x => new Date(x+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'});
@@ -1519,6 +1746,8 @@ function render(){
   $('#view').innerHTML = VIEWS[here.tab](here.sub);
   open.forEach(id => { const d = id && document.getElementById(id); if(d) d.open = true; });
   if(key){ const el=document.getElementById(key); if(el){ el.focus({preventScroll:true}); if(pos!=null) try{ el.setSelectionRange(pos,pos); }catch(e){} } }
+  const mc = $('.mchips [aria-current]'); if(mc) mc.parentNode.scrollLeft = mc.offsetLeft - mc.parentNode.offsetLeft - 20;
+  $('#src').hidden = here.tab!=='topic';
   const h = $('#view h1'); document.title = here.tab==='home' ? 'Globee, 국제교류 수업 길잡이' : `${h?h.textContent:''} | Globee`;
 }
 const HEAD = (h, p) => `<header class="head"><h1>${h}</h1>${p?`<p>${p}</p>`:''}</header>`;
@@ -1537,10 +1766,12 @@ const todo = s => s.items.map((it,i)=>({s, it, i, k:s.id+':'+i})).filter(x=>!(no
 const ALL = () => STEPS.flatMap(todo);
 function vHome(){
   const all = ALL(), n = all.filter(x=>S.done[x.k]).length, nx = all.find(x=>!S.done[x.k]);
-  return `<section class="hero"><div><h1>국제교류 수업, 처음부터 차근차근</h1><p>주제와 파트너를 찾고, 서류와 영어 메일까지 준비해요.</p>${LEVEL('가르치는 학년')}
-    <div class="row"><a class="btn" href="#steps">순서대로 시작하기</a><a class="btn sec-b" href="#topic">수업 주제 보기</a></div></div><img src="${HERO}" alt="" width="188" height="188"></section>
+  return `<section class="hero"><div><h1>국제교류 수업, 처음부터 차근차근</h1><p>파트너를 찾는 방법부터 수업 활동지, 서류, 영어 메일까지 모아 두었어요.</p>${LEVEL('가르치는 학년(초등 3학년부터)')}
+    <div class="row"><a class="btn" href="#steps">순서대로 시작하기</a><a class="btn sec-b" href="#partner/find">파트너 찾기</a></div></div><img src="${HERO}" alt="" width="188" height="188"></section>
   ${n ? `<a class="resume" href="#steps/${nx?nx.s.id:'wrap'}"><div><b>${nx?'이어서 하기: '+esc(nx.it.t):'할 일을 모두 마쳤어요'}</b><span>${all.length}개 가운데 ${n}개를 마쳤어요</span></div>${IC.go}</a><p class="note" style="margin-top:8px">다른 교류를 새로 준비하나요? <button type="button" class="tool" id="renew">새 교류 시작하기</button></p>` : ''}
-  <section class="sec"><h2>이렇게 진행돼요</h2><ol class="list num" style="margin-top:12px">${STEPS.map(s=>`<li><a class="item" href="#steps/${s.id}"><span><b>${s.t}</b><span class="d">${s.d}</span></span>${IC.go}</a></li>`).join('')}</ol></section>
+  <section class="sec"><h2>첫 교류는 2차시로도 할 수 있어요</h2><p>화상으로 만나지 않고 사진과 짧은 문장만 주고받아도 국제교류 수업이 돼요.</p><ol class="agenda">${FIRST.map(([a,t])=>`<li><b>${a}</b><span>${t}</span></li>`).join('')}</ol>
+   <p class="sample"><span lang="en">${esc(FIRST_EX[0])}</span><em>${esc(FIRST_EX[1])}</em></p>
+   <div class="row gap"><a class="btn sec-b" href="#topic/hello">이 수업 자세히 보기</a><a class="tool" href="#topic/list">다른 주제 보기</a></div></section>
   <section class="sec"><h2>자주 묻는 질문</h2><div style="margin-top:12px">${FAQ.map(([q,a,lv],i)=>lv && (lv==='hi')!==hi() ? '' : `<details class="faq" id="faq${i}"><summary>${esc(q)}${IC.down}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>`;
 }
 
@@ -1569,7 +1800,7 @@ const pstd = (p, b) => p.std.filter(c => bandOf(c)===b && (S.inc || !isInc(c)));
 function vTopic(sub){
   const p = pj(sub); if(p) return vProject(p);
   const cur = ['plan','std'].includes(sub) ? sub : 'list';
-  const top = HEAD('수업 주제','학년에 맞는 국제교류 프로젝트를 골라 보세요.') + TABS('topic', cur, [['list','주제 고르기'],['plan','내 주제로 지도안'],['std','성취기준']]);
+  const top = HEAD('수업 주제','학년에 맞는 국제교류 프로젝트를 골라 보세요.') + TABS('topic', cur, [['list','주제 고르기'],['plan','내 주제로 지도안 만들기'],['std','성취기준']]);
   return top + (cur==='plan' ? vWeave() : cur==='std' ? vStd() : vList());
 }
 function vList(){
@@ -1585,8 +1816,9 @@ function vProject(p){
   const sum = `${p.t}\n${p.q}\n\n목표: ${p.goalKo}\n학년: ${bandName(b)}\n차시: ${LENS[p.len]}\n방식: ${how(p)}\n결과물: ${p.out}\n\n수업 흐름\n${flowOf(p).map(([a,c],i)=>`${i+1}. ${a}: ${c}`).join('\n')}${b==='high'&&p.deep?'\n더 깊이: '+p.deep:''}\n\n성취기준\n${std.map(stdLine).join('\n')}`;
   return `<a class="back" href="#topic/list">${IC.back}주제 목록</a>${HEAD(esc(p.t), esc(p.q))}
   <dl class="facts"><div><dt>학년</dt><dd>${grades(p)}</dd></div><div><dt>길이</dt><dd>${LENS[p.len]}</dd></div><div><dt>방식</dt><dd>${how(p)}</dd></div><div><dt>결과물</dt><dd>${esc(p.out)}</dd></div></dl>
-  <div class="row gap"><a class="btn" href="#mail/intro" data-use="${p.id}">이 주제로 메일 쓰기</a><a class="btn sec-b" href="#docs/plan" data-use="${p.id}">이 주제로 계획서 쓰기</a><button type="button" class="tool" data-copy="${esc(sum)}">${IC.copy}내용 복사</button></div>
+  <div class="row gap"><a class="btn" href="#docs/sheet" data-use="${p.id}">활동지 보기</a><a class="btn sec-b" href="#docs/plan" data-use="${p.id}">계획서 쓰기</a><a class="tool" href="#partner/find" data-use="${p.id}">파트너 찾기</a><button type="button" class="tool" data-copy="${esc(sum)}">${IC.copy}수업 내용 복사</button></div>
   <section class="sec"><h2>수업 흐름</h2><ol class="flow">${flowOf(p).map(([a,c])=>`<li><b>${esc(a)}</b><span>${esc(c)}</span></li>`).join('')}</ol><p class="note">자료를 모으고 답을 기다리는 시간은 차시에 넣지 않았어요. 앞뒤로 여유를 두세요.</p>${b==='high'&&p.deep?`<p class="deep"><b>고등학교에서 더 깊이</b>${esc(p.deep)}</p>`:''}</section>
+  <section class="sec"><h2>학생이 쓸 문장</h2><p>빈칸을 채워 말하거나 자료에 붙여요. 활동지에도 들어 있어요.</p><div style="margin-top:12px;border-top:1px solid var(--line)">${sayOf(p,b).map(([en,ko])=>`<div class="pair"><span lang="en">${esc(en)}</span><em>${esc(ko)}</em><button type="button" class="icon" data-copy="${esc(en)}" aria-label="‘${esc(ko)}’ 영어 문장 복사">${IC.copy}</button></div>`).join('')}</div></section>
   <section class="sec"><h2>목표</h2><p style="color:var(--text)">${esc(p.goalKo)}</p></section>
   <section class="sec"><div class="row" style="justify-content:space-between"><h2>성취기준</h2>${p.band.length>1?SEG(BK.filter(x=>p.band.includes(x)),b):`<span class="note">${bandName(b)}</span>`}</div>${p.band.length>1&&S.pick===p.id&&S.forms.plan?'<p class="note">학년을 바꾸면 쓰고 있는 계획서도 함께 바뀌어요.</p>':''}<div class="stdlist" style="margin-top:12px">${std.map(STDROW).join('')}</div></section>
   <section class="sec"><h2>관련 교육 틀</h2><dl class="pick" style="margin-top:12px;grid-template-columns:minmax(0,140px) minmax(0,1fr);align-items:baseline">${fw}</dl></section>`;
@@ -1624,11 +1856,14 @@ function vStd(){
 
 /* ---------- 파트너 ---------- */
 function vPartner(sub){
-  const cur = ['talk','country'].includes(sub)?sub:'find';
-  return HEAD('파트너 학교') + TABS('partner',cur,[['find','파트너 찾기'],['talk','사전 회의'],['country','나라와 시차']]) + (cur==='talk'?vTalk():cur==='country'?vCountry():vFind());
+  const cur = ['share','talk','country'].includes(sub)?sub:'find';
+  return HEAD('파트너 학교') + TABS('partner',cur,[['find','파트너 찾기'],['share','자료 나누기'],['talk','사전 회의'],['country','나라와 시차']]) + (cur==='share'?vShare():cur==='talk'?vTalk():cur==='country'?vCountry():vFind());
 }
-const vFind = () => FIND.map(g=>`<section class="sec"><h2>${g.h}</h2>${g.p?`<p>${g.p}</p>`:''}${g.links?`<div style="margin-top:12px">${LINKS(g.links)}</div>`:''}</section>`).join('') + `<div class="row" style="margin-top:40px"><a class="btn" href="#mail/intro">첫 제안 메일 쓰기</a><a class="btn sec-b" href="#docs/principal">학교장 확인서 쓰기</a></div>`;
-const vTalk = () => `<section class="sec"><h2>30분 회의 순서</h2><p>학생들이 만나기 전에 두 선생님이 먼저 만나요.</p><ol class="agenda">${AGENDA.map(([a,t])=>`<li><b>${a}</b><span>${t}</span></li>`).join('')}</ol><div class="row gap"><a class="btn" href="#docs/meeting">영어 대본 보기</a></div></section>
+const GO = a => a ? `<div class="row gap">${a.map(([u,t],i)=>`<a class="${i?'tool':'btn sec-b'}" href="#${u}">${t}</a>`).join('')}</div>` : '';
+const vFind = () => FIND.map(g=>`<section class="sec"><h2>${g.h}</h2><p>${g.p}</p>${g.steps?`<ol class="how">${g.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}${g.links?`<div style="margin-top:12px">${LINKS(g.links)}</div>`:''}${GO(g.go)}</section>`).join('') + `<p class="note" style="margin-top:40px">사이트는 ${CHECKED}에 확인했어요. 가입 조건과 비용은 바뀔 수 있으니 가입할 때 다시 봐 주세요.</p>`;
+const vShare = () => `<section class="sec"><h2>자료 나누는 곳</h2><p>학생이 가입하지 않고 선생님이 모아서 올리는 방법이 가장 간단해요. 얼굴이나 목소리가 들어간 자료는 동의를 받은 뒤, 학교에서 써도 된다고 한 곳에만 올려 주세요.</p><div style="margin-top:12px">${LINKS(SHARE.map(([t,u,w,d])=>[t,u,w+' 알맞아요. '+d]))}</div></section>
+  <section class="sec"><h2>정하기 전에 확인할 것</h2><ul class="how dot"><li>우리 학교와 파트너 학교에서 모두 열리는지 시험해 보세요. 나라나 학교에 따라 막힌 사이트가 있어요.</li><li>학생이 직접 가입해야 한다면 가입할 수 있는 나이를 먼저 확인해 주세요.</li><li>고른 곳과 자료가 저장되는 나라를 동의서에 적어요. 저장되는 나라는 그 사이트의 개인정보처리방침에서 찾고, 찾기 어려우면 학교 개인정보 담당자에게 물어보세요.</li></ul>${GO([['docs/consent','동의서 쓰기']])}<p class="note" style="margin-top:24px">설정 이름은 ${CHECKED}에 확인했어요.</p></section>`;
+const vTalk = () => `<section class="sec"><h2>30분 회의 순서</h2><p>메일로만 정해도 괜찮아요. 화상으로 만난다면 아래 질문을 미리 보내고, 회의에서는 자동 자막을 켜 두면 알아듣기 편해요.</p><ol class="agenda">${AGENDA.map(([a,t])=>`<li><b>${a}</b><span>${t}</span></li>`).join('')}</ol><div class="row gap"><a class="btn" href="#docs/meeting">영어 대본 보기</a></div></section>
   <section class="sec"><h2>꼭 물어볼 것</h2><p>영어 문장을 복사해 메일이나 채팅에 붙여 넣으세요.</p><div class="asks">${ASKS.map(([q,en])=>`<div class="ask"><b>${q}</b><p lang="en">${esc(en)}</p><button type="button" class="icon" data-copy="${esc(en)}" aria-label="‘${q}’ 영어 문장 복사">${IC.copy}</button></div>`).join('')}</div>
   <div class="row gap"><button type="button" class="tool" data-copy="${esc(ASKS.map(a=>'- '+a[1]).join('\n'))}">${IC.copy}영어 문장 모두 복사</button></div></section>`;
 /* 한국의 그 날짜·시각이 파트너 나라에서 언제인지. 서머타임까지 브라우저가 계산합니다. */
@@ -1654,12 +1889,13 @@ function vCountry(){
 /* ---------- 서류 ---------- */
 const DT = d => hi()&&d.th || d.t;
 const DITEM = d => `<li><a class="item" href="#docs/${d.id}"><span><b>${DT(d)}</b><span class="d">${d.d}</span></span>${IC.go}</a></li>`;
-function vDocs(){ return HEAD('서류','인쇄하거나 Word로 받아요. 학교나 교육청 양식이 있으면 먼저 써 주세요.') + LEVEL('가르치는 학년') + `
-  <section class="sec"><h2>빈칸을 채워 완성하기</h2><ul class="list" style="margin-top:12px">${DOCS.filter(d=>d.groups&&!d.x).map(DITEM).join('')}</ul></section>
-  <section class="sec"><h2>학교끼리 협약하거나 초청하기</h2><ul class="list" style="margin-top:12px">${DOCS.filter(d=>d.x).map(DITEM).join('')}</ul></section>
-  <section class="sec"><h2>대본과 수업 자료</h2><ul class="list" style="margin-top:12px">${DOCS.filter(d=>!d.groups).map(DITEM).join('')}</ul></section>`; }
+/* 서류를 보여 줄 차례. 여기 없는 서류는 '필요할 때만'에 나온다 */
+const DOCSET = [['처음 교류에 꼭 필요해요',['plan','consent']],['수업에서 써요',['sheet','cards','promise','live']]];
+function vDocs(){ const used=DOCSET.flatMap(x=>x[1]), rest=DOCS.filter(d=>!used.includes(d.id)).sort((a,b)=>(a.x||0)-(b.x||0)).map(d=>d.id);
+  return HEAD('서류','첫 교류라면 계획서와 동의서부터 쓰면 돼요. 학교나 교육청 양식이 있으면 먼저 써 주세요.') + LEVEL('가르치는 학년') + [...DOCSET,['필요할 때만 써요',rest]].map(([h,a])=>`
+  <section class="sec"><h2>${h}</h2><ul class="list" style="margin-top:12px">${a.map(id=>DITEM(DOCS.find(d=>d.id===id))).join('')}</ul></section>`).join(''); }
 const FIELDS = d => d.groups ? d.groups.flatMap(g=>g.f) : [];
-const howText = (p,ko) => { const t = ko ? (p&&p.how?p.how[1]:'짧은 영상과 글 주고받기')+(p&&liveOn(p)?', 화상으로 한 번 만나기':'') : (p&&p.how?p.how[0]:'sharing short videos and posts')+(p&&liveOn(p)?', plus one video call':''); return t; };
+const howText = (p,ko) => { const t = ko ? (p&&p.how?p.how[1]:'사진, 짧은 영상, 글 주고받기')+(p&&liveOn(p)?', 화상으로 한 번 만나기':'') : (p&&p.how?p.how[0]:'sharing photos, short videos and short messages')+(p&&liveOn(p)?', plus one video call':''); return t; };
 function vals(d){
   const s = S.forms[d.id]||{}, v = {}, p = picked(), m = S.mf;
   FIELDS(d).forEach(([k,,,def])=>{ v[k] = s[k]!==undefined ? s[k] : (typeof def==='function'?def():def||''); });
@@ -1667,7 +1903,7 @@ function vals(d){
   if('pick' in v) v.pick = S.pick;
   if(d.id==='consent') fill('project',(S.forms.plan||{}).project);
   fill('howEn', howText(p,0).replace(/^./,x=>x.toUpperCase())+'.');
-  if(p){ const B = S.pickBand||S.band, b = p.band.includes(B)?B:p.band[0]; fill('method', (p.how?p.how[1]:'영상과 글 주고받기')+(liveOn(p)?', 화상 만남 1회':'')); fill('project',p.t); fill('goal',p.goalKo); fill('projectEn',p.en); fill('goalEn',p.goalEn[0].toUpperCase()+p.goalEn.slice(1)+'.'); fill('std',pstd(p,b).map(stdLine).join('\n')); }
+  if(p){ const B = S.pickBand||S.band, b = p.band.includes(B)?B:p.band[0]; fill('method', (p.how?p.how[1]:'사진, 짧은 영상, 글 주고받기')+(liveOn(p)?', 화상 만남 1회':'')); fill('project',p.t); fill('goal',p.goalKo); fill('projectEn',p.en); fill('goalEn',p.goalEn[0].toUpperCase()+p.goalEn.slice(1)+'.'); fill('std',pstd(p,b).map(stdLine).join('\n')); }
   /* 한 서류에 쓴 학교, 교사, 기간은 비어 있는 다른 서류에도 들어간다 */
   ['school','teacher','period','pschool','pklass','pteacher','platform','schoolEn','teacherEn','principalEn','contact','city','pplace'].forEach(k=>['plan','consent','summary','principal','invite','mou'].forEach(o=>{ if(o!==d.id && !(k==='platform' && [o,d.id].includes('principal'))) fill(k,(S.forms[o]||{})[k]); }));
   if(d.id==='invite') fill('projectEn',(S.forms.summary||{}).projectEn);
@@ -1687,7 +1923,7 @@ function STDPICK(text){ const cs=planStd(), n=[...new Set(cs.map(nameOf))]; retu
 function fieldHTML([k,t,ph,def,type,opts], v){
   if(type==='until') return `<div><label class="f" for="f-until">${t}</label><input type="date" id="f-until" data-until value="${S.until}" aria-describedby="h-until"><p class="note" id="h-until" style="margin-top:6px">동의서, 계획서, 영어 요약, 메일이 함께 쓰는 날짜예요. 동의서를 보낸 뒤에는 바꾸지 않는 게 좋아요.</p></div>`;
   if(type==='rows') return `<div class="w"><p class="f">${t}</p><div id="rows">${ROWS(v[k])}</div></div>`;
-  if(type==='pick') return `<div class="w"><label class="f" for="f-${k}">${t}</label><select id="f-${k}" data-f="${k}"><option value="">직접 쓰기</option>${PICKS().map(p=>`<option value="${p.id}"${v[k]===p.id?' selected':''}>${esc(p.t)}</option>`).join('')}</select></div>`;
+  if(type==='pick') return `<div class="w"><label class="f" for="f-${k}">${t}</label><select id="f-${k}" data-f="${k}"><option value="">${docId==='sheet'?'주제를 골라 주세요':'직접 쓰기'}</option>${PICKS().map(p=>`<option value="${p.id}"${v[k]===p.id?' selected':''}>${esc(p.t)}</option>`).join('')}</select></div>`;
   if(type==='home') return `<div><label class="f" for="f-${k}">${t}</label><select id="f-${k}" data-f="${k}">${[['','아직 확인하지 않았어요'],['x','해외에 저장'],['1','국내에만 저장']].map(([a,l])=>`<option value="${a}"${v[k]===a?' selected':''}>${l}</option>`).join('')}</select></div>`;
   if(type==='sel') return `<div><label class="f" for="f-${k}">${t}</label><select id="f-${k}" data-f="${k}">${opts.map(([a,l])=>`<option value="${a}"${v[k]===a?' selected':''}>${l}</option>`).join('')}</select></div>`;
   if(type==='date') return `<div><label class="f" for="f-${k}">${t}</label><input type="date" id="f-${k}" data-f="${k}" value="${esc(v[k])}"></div>`;
@@ -1705,15 +1941,15 @@ const DIFF = d => { const x=diff(d), v=vals(d); return [v.vhome && (v.vplace||''
   oldBand(d) ? `${oldBand(d)}에서 쓴 내용이 남아 있어요. 지금 학년과 맞는지 확인해 주세요.` : '', x.length ? `다른 서류와 다르게 적은 칸이 있어요: ${x.join(', ')}` : '', S.nolive===true && /화상|video call/i.test([v.method,v.howEn,...(v.sessions||[]).map(r=>r.a+r.b)].join()) ? '학생 화상 만남은 하지 않기로 했는데, 화상 만남이 적혀 있어요.' : ''].filter(Boolean).join(' '); };
 let docId = '';
 function drawDoc(d){ const v = d.groups&&vals(d);
-  $('#dbody').innerHTML = d.groups ? `<div style="margin-bottom:20px">${d.note?`<p class="note">${d.note}${hi()&&d.nh?' '+d.nh:''}</p>`:''}${d.id==='summary'&&['project','goal'].some(k=>(S.forms.plan||{})[k]!==undefined)?'<p class="note">계획서에서 주제나 목표를 고쳤어요. 영어로 쓴 주제와 목표도 맞는지 확인해 주세요.</p>':''}<button type="button" class="tool" id="topv" style="margin-left:-12px">${IC.down}미리보기로 가기</button></div>${d.groups.map(g=>`<fieldset>${g.h?`<legend>${g.h}</legend>`:''}<div class="fields">${g.f.map(f=>fieldHTML(f,v)).join('')}</div></fieldset>`).join('')}
-    <div class="pv"><div class="pvh"><h3 tabindex="-1">미리보기</h3><span class="note">노란 칸은 아직 비어 있어요.${d.id==='plan'?' 활동 표의 빈칸은 인쇄한 뒤 손으로 채워도 돼요.':''}${d.x?' 글이 아주 길면 두 장으로 나올 수 있어요.':''}</span><button type="button" class="tool" id="toblank">빈칸 채우러 가기</button></div><p class="left" id="dfx">${esc(DIFF(d))}</p><div class="paper" id="pv">${paper(d)}</div></div><button type="button" class="tool gap" id="dclear">직접 쓴 내용 지우기</button>` : `<div class="paper" id="pv">${paper(d)}</div>`; }
+  $('#dbody').innerHTML = d.groups ? `<div style="margin-bottom:20px">${d.id==='sheet'?'':'<p class="note">쓴 내용은 이 기기에 저장돼요. 함께 쓰는 컴퓨터라면 다 쓴 뒤 화면 맨 아래에서 기록을 지워 주세요.</p>'}${d.note?`<p class="note">${d.note}${hi()&&d.nh?' '+d.nh:''}</p>`:''}${d.id==='summary'&&['project','goal'].some(k=>(S.forms.plan||{})[k]!==undefined)?'<p class="note">계획서에서 주제나 목표를 고쳤어요. 영어로 쓴 주제와 목표도 맞는지 확인해 주세요.</p>':''}<button type="button" class="tool" id="topv" style="margin-left:-12px">${IC.down}미리보기로 가기</button></div>${d.groups.map(g=>`<fieldset>${g.h?`<legend>${g.h}</legend>`:''}<div class="fields">${g.f.map(f=>fieldHTML(f,v)).join('')}</div></fieldset>`).join('')}
+    <div class="pv"><div class="pvh"><h3 tabindex="-1">미리보기</h3><span class="note">${d.id==='sheet'?'빈칸은 학생들이 인쇄해서 채워요.':'노란 칸은 아직 비어 있어요.'}${d.id==='plan'?' 활동 표의 빈칸은 인쇄한 뒤 손으로 채워도 돼요.':''}${d.x?' 글이 아주 길면 두 장으로 나올 수 있어요.':''}</span>${d.id==='sheet'?'':'<button type="button" class="tool" id="toblank">빈칸 채우러 가기</button>'}</div><p class="left" id="dfx">${esc(DIFF(d))}</p><div class="paper" id="pv">${paper(d)}</div></div>${d.id==='sheet'?'':'<button type="button" class="tool gap" id="dclear">직접 쓴 내용 지우기</button>'}` : `<div class="paper" id="pv">${paper(d)}</div>`; }
 function openDoc(id){ const d = DOCS.find(x=>x.id===id), dlg = $('#dlg'); if(docId===id && dlg.open) return; docId = id;
   $('#dtitle').textContent = DT(d); drawDoc(d); if(!dlg.open) dlg.showModal(); $('#dbody').scrollTop = 0; $('#dtitle').focus(); }
 const PRINT = `@page{size:A4;margin:14mm 16mm}body{margin:0;font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;font-size:10pt;line-height:1.55;color:#111}h3{font-size:15pt;text-align:center;margin:0 0 14pt}h4{font-size:11pt;margin:11pt 0 3pt}p{margin:0 0 5pt}ul{margin:0 0 6pt;padding-left:18pt}table{width:100%;border-collapse:collapse;margin:3pt 0 6pt}th,td{border:1px solid #777;padding:4pt 7pt;text-align:left;vertical-align:top}th{background:#f2f4f3;font-weight:bold;white-space:nowrap}tr,.ln{break-inside:avoid;page-break-inside:avoid}h4{break-after:avoid;page-break-after:avoid}.c{text-align:center}.r{text-align:right}.bl,.hand{display:inline-block;min-width:90pt;border-bottom:1px solid #333}.hand.lg{min-width:130pt}.ln{border-bottom:1px solid #ccc;padding:3pt 0;margin:0}.ln span{font-weight:bold}.ln em{display:block;font-style:normal;color:#555}.brk{page-break-before:always}`;
 const BLANK = /<span class="(bl|hand|hand lg)"><\/span>/g;
 function pageHTML(d){ return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${DT(d)}</title><style>${PRINT}${d.size?`body{font-size:${d.size}}li{margin-bottom:8pt}`:''}${['consent','plan','meeting','live','invite','mou'].includes(d.id)?'@page{margin:12mm 16mm}body{line-height:1.45}h3{margin-bottom:9pt}h4{margin-top:8pt}th,td{padding:3pt 7pt}':''}${['invite','mou'].includes(d.id)?'body{line-height:1.38}th,td{padding:2.5pt 6pt}h3{font-size:14pt}':''}</style></head><body>${paper(d)}</body></html>`; }
 /* 비어 있는 칸이 있으면 알리고 그대로 낼지 묻는다 */
-function ready(d){ const v = d.groups?vals(d):{}, e = FIELDS(d).filter(([k,,,,t])=>!['pick','rows'].includes(t)&&!v[k]&&!['title','role','fund','venue'].includes(k)).map(f=>f[1]); if(v.sessions){ const R=v.sessions; if(!R.length) e.push('활동 순서'); else [['d','차시·날짜'],['a','우리 반 활동'],['b','파트너 학급 활동']].forEach(([k,t])=>{ if(R.some(r=>!r[k])) e.push('활동 순서의 '+t); }); } const df=DIFF(d); if(df && !confirm(df+'\n\n그대로 계속할까요?')) return false; return !e.length || confirm(`아직 비어 있는 칸이 ${e.length}개 있어요.\n\n${e.join(', ')}\n\n빈칸으로 두고 계속할까요?`); }
+function ready(d){ if(d.id==='sheet' && !S.pick){ toast('주제를 먼저 골라 주세요'); $('#f-pick').focus(); return false; } const v = d.groups?vals(d):{}, e = FIELDS(d).filter(([k,,,,t])=>!['pick','rows'].includes(t)&&!v[k]&&!['title','role','fund','venue'].includes(k)).map(f=>f[1]); if(v.sessions){ const R=v.sessions; if(!R.length) e.push('활동 순서'); else [['d','차시·날짜'],['a','우리 반 활동'],['b','파트너 학급 활동']].forEach(([k,t])=>{ if(R.some(r=>!r[k])) e.push('활동 순서의 '+t); }); } const df=DIFF(d); if(df && !confirm(df+'\n\n그대로 계속할까요?')) return false; return !e.length || confirm(`아직 비어 있는 칸이 ${e.length}개 있어요.\n\n${e.join(', ')}\n\n빈칸으로 두고 계속할까요?`); }
 function printDoc(d){ const f = document.createElement('iframe'); f.title='인쇄'; f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; f.srcdoc = pageHTML(d);
   f.onload = () => { const w=f.contentWindow; w.onafterprint=()=>setTimeout(()=>f.remove(),500); w.focus(); w.print(); }; document.body.append(f); }
 /* 진짜 .docx 파일: 화면의 문서를 Word 형식으로 옮기고 압축(zip)으로 묶는다 */
@@ -1733,7 +1969,7 @@ function docxXML(d){
       R.forEach(r=>{ let i=0; [...r.cells].forEach(c=>{ const m=/width:(\d+)%/.exec(c.getAttribute('style')||''); if(m&&c.colSpan===1) g[i]=+m[1]*50; i+=c.colSpan; }); });
       if(!g.some(Boolean)) { if(R[0].cells[0].nodeName==='TH') g[0] = cols===2 && R.every(r=>/□/.test(r.textContent)) ? 2700 : 1100; } const rest=g.filter(x=>!x).length, left=5000-g.reduce((a,b)=>a+b,0); g.forEach((x,i)=>{ if(!x) g[i]=Math.floor(left/rest); });
       return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:space="0" w:color="8A9794"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${g.map(x=>`<w:gridCol w:w="${Math.round(x*2.02)}"/>`).join('')}</w:tblGrid>${R.map(r=>{ let i=0; return `<w:tr><w:trPr><w:cantSplit/>${r.parentNode.nodeName==='THEAD'?'<w:tblHeader/>':''}</w:trPr>${[...r.cells].map(c=>{ const w=g.slice(i,i+c.colSpan).reduce((a,b)=>a+b,0); i+=c.colSpan; return cell(c,w,c.nodeName==='TH'); }).join('')}</w:tr>`; }).join('')}</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/></w:pPr></w:p>`; }
-    if(/border-bottom/.test(st)) return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="555555"/></w:pBdr></w:pPr></w:p>'; const ln=el.classList.contains('ln');
+    if(/border-bottom/.test(st)) return '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="555555"/><w:between w:val="single" w:sz="6" w:space="1" w:color="555555"/></w:pBdr></w:pPr></w:p>'; const ln=el.classList.contains('ln');
     const tall=/height:(\d+)em/.exec(st); if(tall) return '<w:p/>'.repeat(+tall[1]>2?+tall[1]-1:1);
     const top=/margin-top:(\d+)px/.exec(st); return para(el,{af:ln?70:undefined, j:el.classList.contains('r')?'right':el.classList.contains('c')?'center':'', bf:top?+top[1]*15:0}); };
   const box=document.createElement('div'); box.innerHTML=paper(d);
@@ -1757,28 +1993,35 @@ const mlab = (m,k) => (m.lab&&m.lab[k])||MF[k][0];
 const gradeKo = g => /^(7|8|9)$/.test(g) ? '중학교 '+(g-6) : /^1[012]$/.test(g) ? '고등학교 '+(g-9) : g;
 function mval(m,k){ const p = picked(), ko = S.ml==='ko', v = S.mf[mkey(m,k)]; if(k==='until') return S.until ? (ko?dateKo:dateEn)(S.until) : ''; if(v) return ko&&k==='grade' ? gradeKo(v) : v;
   if(k==='how') return howText(p,ko);
-  if(p && k==='project') return ko?p.t:p.en; if(p && k==='goal') return ko?p.goalKo:p.goalEn; return ''; }
-const mfill = (m,t) => t.replace(/\{\{(.*?)\|(.*?)\}\}/g,(_,a,b)=>hi()?b:a).replace(/\{(\w+)\}/g,(_,k)=> mval(m,k) || `[${mlab(m,k)}]`);
+  if(k==='age'){ const g=(S.mf.grade||'').match(/\d+/g), R=GR[S.band]; return g && g.every(x=>+x>=R[0]&&+x<=R[1]) ? `${Math.min(...g)+5}${ko?'~':' to '}${Math.max(...g)+6}` : ''; }   // 한국 학년에 맞는 만 나이
+  if(p && k==='project') return ko?p.t:p.en; if(p && k==='goal') return ko?p.goalKo:p.goalEn; const d=(FREE[m.id]||{})[k]; return d ? d[ko?1:0] : ''; }
+/* AI에게 줄 요청문. 이름, 학교, 상대 이름, 링크는 빈칸으로 바꿔서 넣는다 */
+function aiMail(){ const m=curMail(); let t=`제목: ${mfill(m,m.sub)}\n\n${mbody(m)}`; ['name','school','partner','link'].map(k=>[k,S.mf[mkey(m,k)]||'']).filter(x=>x[1].length>1).sort((a,b)=>b[1].length-a[1].length).forEach(([k,v])=>{ t=t.split(v).join(`[${mlab(m,k)}]`); });
+  return `한국 교사가 해외 학교 선생님에게 보낼 영어 ${m.id==='post'?'모집 글':'메일'}이야. 아래 조건에 맞게 다듬어 줘.\n\n- 더 담고 싶은 말: [우리말로 적기]\n- 쉽고 정중한 영어로 짧게 써 줘.\n- 내가 적지 않은 사실은 더하지 마.\n- [ ] 안의 빈칸은 바꾸지 말고 그대로 둬.\n- 다듬은 글 아래에 우리말 뜻과 바꾼 곳을 적어 줘.\n\n${t}`; }
+const AI_REPLY = `해외 학교 선생님에게 받은 영어 메일에 답하려고 해.\n\n1. 받은 메일을 우리말로 짧게 정리하고, 내가 답해야 할 것을 알려 줘.\n2. 내 답을 담아 쉽고 정중한 영어 답장을 써 줘. 내가 적지 않은 사실은 더하지 말고, 모르는 것은 [ ]로 비워 둬.\n3. 답장 아래에 우리말 뜻을 적어 줘.\n\n내 답: [우리말로 적기]\n\n받은 메일:\n[이름, 연락처, 학교, 학생 정보, 링크를 지우고 붙여 넣기]`;
+const mfill = (m,t) => t.replace(/<<(\w+):(.*?)>>/g,(_,k,x)=>mval(m,k)?x:'').replace(/\{\{(.*?)\|(.*?)\}\}/g,(_,a,b)=>hi()?b:a).replace(/\{(\w+)\}/g,(_,k)=> mval(m,k) || `[${mlab(m,k)}]`);
 const curMail = () => MAILS.find(m=>m.id===here.sub)||MAILS[0];
 const bkey = m => m.id+'/'+S.ml;
 const mbody = m => S.ml==='en' && S.body[bkey(m)]!==undefined ? S.body[bkey(m)] : mfill(m,m[S.ml]);
 const holes = m => [...new Set(((S.ml==='en'?mfill(m,m.sub):'')+mbody(m)).match(/\[[가-힣][^\]\n]*\]/g)||[])];
 const GR = {34:[3,4],56:[5,6],mid:[7,9],high:[10,12]};
 const oldCall = m => S.nolive===true && m.id!=='live' && /화상|video call/i.test(S.body[m.id+'/en']||'');
-const LEFT = m => { if(oldCall(m)) return '학생 화상 만남은 하지 않기로 했는데, 고친 본문에 화상 만남이 적혀 있어요.';  const h=holes(m), g=S.mf.grade, r=GR[S.band]; if(need(m).includes('grade') && /^\d+$/.test(g||'') && (+g<r[0]||+g>r[1])) return `적은 학년은 ${g}, 고른 학년은 ${bandName(S.band)}예요. 맞는지 확인해 주세요.`; return h.length ? `채우지 않은 항목 ${h.length}개${h.length<5?': '+h.map(x=>x.slice(1,-1)).join(', '):''}` : ''; };
+const LEFT = m => { if(oldCall(m)) return '학생 화상 만남은 하지 않기로 했는데, 고친 본문에 화상 만남이 적혀 있어요.';  const h=holes(m), g=S.mf.grade, r=GR[S.band]; if(need(m).includes('grade') && /^\d+$/.test(g||'') && (+g<r[0]||+g>r[1])) return `적은 학년은 ${g}, 고른 학년은 ${bandName(S.band)}예요. 맞는지 확인해 주세요.`; return h.length ? `채우지 않은 항목 ${h.length}개${h.length<9?': '+h.map(x=>x.slice(1,-1)).join(', '):''}` : ''; };
 function vMail(){
   const m = curMail(), ks = need(m), has = ks.includes('project'), kept = S.ml==='en' && S.body[bkey(m)]!==undefined;
-  return HEAD('영어 메일','빈칸을 영어로 채우면 메일이 완성돼요.') + `<nav class="chips" aria-label="메일 종류">${MAILS.map(x=>`<a class="chip" href="#mail/${x.id}"${x===m?' aria-current="page"':''}>${x.t}</a>`).join('')}</nav>
+  const free = k => k in (FREE[m.id]||{}), show = ks.filter(k=>!(S.pick && (k==='project'||k==='goal'))), must = show.filter(k=>!free(k)), more = show.filter(free);
+  const KEEP = '<p class="note">쓴 내용은 이 기기에 저장돼요. 함께 쓰는 컴퓨터라면 다 쓴 뒤 맨 아래에서 기록을 지워 주세요.</p>', FLD = k => `<div><label class="f" for="m-${k}">${mlab(m,k)}</label>${k==='goal'?'<p class="note" id="h-goal" style="margin:-4px 0 6px">to 없이 동사로 시작해 주세요.</p>':k==='grade'&&hi()?'<p class="note" id="h-grade" style="margin:-4px 0 6px">중1은 7, 고1은 10으로 적어요.</p>':''}${k==='until'?`<input type="date" id="m-until" data-until value="${S.until}" aria-describedby="h-muntil"><p class="note" id="h-muntil" style="margin-top:6px">서류와 함께 쓰는 날짜예요.</p></div>`:`<input type="${k==='email'?'email':'text'}" id="m-${k}" data-m="${mkey(m,k)}" value="${esc(S.mf[mkey(m,k)]||'')}" placeholder="${esc((k==='how'||free(k))&&mval(m,k)?mval(m,k):k==='grade'&&hi()?(S.band==='mid'?'예: 8':'예: 10'):LV(MF[k][1]))}"${k==='goal'||(k==='grade'&&hi())?` aria-describedby="h-${k}"`:''} autocomplete="off" spellcheck="false"></div>`}`;
+  return HEAD('영어 메일','몇 칸만 영어로 채우면 바로 보낼 수 있는 메일이 돼요.') + `<nav class="chips mchips" aria-label="메일 종류">${MAILS.map(x=>`<a class="chip" href="#mail/${x.id}"${x===m?' aria-current="page"':''}>${x.t}</a>`).join('')}</nav>
   <button type="button" class="tool tobody" id="tobody">${IC.down}메일 본문 보기</button>
   <div class="mail"><div class="fields">${has?`<div><label class="f" for="mpick">수업 주제</label><select id="mpick"><option value="">직접 쓰기</option>${PICKS().map(p=>`<option value="${p.id}"${S.pick===p.id?' selected':''}>${esc(p.t)}</option>`).join('')}</select></div>`:''}
-   ${ks.filter(k=>!(S.pick && (k==='project'||k==='goal'))).map(k=>`<div><label class="f" for="m-${k}">${mlab(m,k)}</label>${k==='goal'?'<p class="note" id="h-goal" style="margin:-4px 0 6px">to 없이 동사로 시작해 주세요.</p>':k==='grade'&&hi()?'<p class="note" id="h-grade" style="margin:-4px 0 6px">중1은 7, 고1은 10으로 적어요.</p>':''}${k==='until'?`<input type="date" id="m-until" data-until value="${S.until}" aria-describedby="h-muntil"><p class="note" id="h-muntil" style="margin-top:6px">서류와 함께 쓰는 날짜예요.</p></div>`:`<input type="${k==='email'?'email':'text'}" id="m-${k}" data-m="${mkey(m,k)}" value="${esc(S.mf[mkey(m,k)]||'')}" placeholder="${esc(k==='how'?mval(m,'how'):k==='grade'&&hi()?(S.band==='mid'?'예: 8':'예: 10'):LV(MF[k][1]))}"${k==='goal'||(k==='grade'&&hi())?` aria-describedby="h-${k}"`:''} autocomplete="off" spellcheck="false"></div>`}`).join('')}</div>
+   ${must.map(FLD).join('')}${more.length?`<details class="more" id="mopt"><summary>비워 둬도 되는 칸 ${more.length}개${IC.down}</summary><div class="fields" style="margin-top:12px">${more.map(FLD).join('')}</div></details>`:''}${KEEP}</div>
   <div id="letter"><div class="seg" role="group" aria-label="언어" style="margin-bottom:20px"><button type="button" id="ml-en" aria-pressed="${S.ml==='en'}">영어</button><button type="button" id="ml-ko" aria-pressed="${S.ml==='ko'}">우리말 뜻</button></div>
-   ${S.ml==='en'?`<label class="f" for="msub">제목</label><div class="find" style="margin-bottom:18px"><input type="text" id="msub" value="${esc(mfill(m,m.sub))}" readonly><button type="button" class="icon" data-copyfrom="msub" aria-label="제목 복사">${IC.copy}</button></div>`:''}
+   ${S.ml==='en'?`<label class="f" for="msub">제목</label><div class="find" style="margin-bottom:18px"><input type="text" id="msub" value="${esc(mfill(m,m.sub))}" readonly><button type="button" class="icon" data-copyfrom="msub" aria-label="제목 복사" title="제목 복사">${IC.copy}</button></div>`:''}
    <label class="f" for="mbody">${S.ml==='en'?'본문':'기본 예문의 뜻'}</label>${S.ml==='ko'&&S.body[m.id+'/en']!==undefined?'<p class="left" style="margin:-4px 0 8px">영어 본문을 직접 고쳤어요. 여기에는 고치기 전 예문의 뜻이 나와요.</p>':''}<textarea id="mbody" lang="${S.ml}"${S.ml==='ko'?' readonly':''}>${esc(mbody(m))}</textarea>
    <p class="note" id="mkeep" style="margin-top:8px"${kept?'':' hidden'}>직접 고친 본문은 빈칸을 바꿔도 그대로예요. 제목과 날짜, 이름이 맞는지 확인해 주세요. <button type="button" class="tool" id="mredo">빈칸 내용으로 다시 만들기</button></p>
    ${S.ml==='ko'?'<p class="note" style="margin-top:8px">직접 쓴 칸은 영어 그대로 보여요.</p>':''}${m.id==='live'?'<p class="note" style="margin-top:8px">순서와 시간은 두 선생님이 정한 활동에 맞게 본문에서 고쳐 주세요.</p>':''}<p class="left" id="mleft">${esc(LEFT(m))}</p>
-   <div class="row" style="margin-top:12px"><button type="button" class="btn" data-copyfrom="mbody">${IC.copy}${S.ml==='en'?'본문 복사':'우리말 뜻 복사'}</button></div></div></div>
-  <section class="sec"><h2>짧게 답할 때</h2><div style="margin-top:12px;border-top:1px solid var(--line)">${PHRASES.map(([en,ko])=>`<div class="pair"><span lang="en">${esc(en)}</span><em>${esc(ko)}</em><button type="button" class="icon" data-copy="${esc(en)}" aria-label="‘${esc(ko)}’ 영어 문장 복사">${IC.copy}</button></div>`).join('')}</div></section>`;
+   <div class="row" style="margin-top:12px"><button type="button" class="btn" data-copyfrom="mbody">${IC.copy}${S.ml==='en'?'본문 복사':'우리말 뜻 복사'}</button>${S.ml==='en'?'<button type="button" class="btn sec-b" id="aimail">AI로 다듬기</button>':''}</div>${S.ml==='en'?'<p class="note" style="margin-top:10px">‘AI로 다듬기’는 챗GPT나 제미나이 같은 AI에 붙여 넣을 요청문과 이 글을 함께 복사해요. 칸에 적은 이름, 학교, 링크는 빈칸으로 바꿔서 넣으니, 돌려받은 글에서 다시 채워 주세요.</p>':''}</div></div>
+  <section class="sec"><h2>답장할 때</h2><p>짧은 답은 아래 문장을 쓰고, 긴 답장은 AI에 부탁해도 좋아요. 받은 메일을 넣기 전에 이름, 연락처, 학교, 학생 정보, 링크는 지워 주세요.</p><button type="button" class="tool" id="aireply" style="margin-left:-12px">${IC.copy}답장용 AI 요청문 복사</button><div style="margin-top:12px;border-top:1px solid var(--line)">${PHRASES.map(([en,ko])=>`<div class="pair"><span lang="en">${esc(en)}</span><em>${esc(ko)}</em><button type="button" class="icon" data-copy="${esc(en)}" aria-label="‘${esc(ko)}’ 영어 문장 복사">${IC.copy}</button></div>`).join('')}</div></section>`;
 }
 function mailLive(typed){ const m=curMail(); if(!typed) $('#mbody').value=mbody(m); if($('#msub')) $('#msub').value=mfill(m,m.sub); $('#mleft').textContent=LEFT(m); $('#mkeep').hidden = S.ml!=='en' || S.body[bkey(m)]===undefined; }
 
@@ -1818,6 +2061,8 @@ document.addEventListener('click', e => {
     if(!setPick(D.use)){ if(S.band!==was) setBand(was); e.preventDefault(); } else if(S.band!==was) toast(`학년을 ${bandName(S.band)}로 바꿨어요`); save(); return; }
   if(D.copy!==undefined) return copy(D.copy, /\[[가-힣]/.test(D.copy) ? '복사했어요. [ ] 자리를 채워 주세요' : '');
   if(D.copyfrom){ if(D.copyfrom==='mbody' && oldCall(curMail()) && !confirm('학생 화상 만남은 하지 않기로 했는데, 본문에 화상 만남이 적혀 있어요. 그대로 복사할까요?')) return; const t=$('#'+D.copyfrom).value; const n = D.copyfrom==='ptxt' ? 0 : (t.match(/\[[가-힣][^\]\n]*\]/g)||[]).length; return copy(t, D.copyfrom==='ptxt' && S.ptxt===null ? '복사했어요. 파트너 학교를 채우고 활동을 우리 반에 맞게 고쳐 주세요' : n ? `복사했어요. [ ] 자리 ${n}곳을 채워 주세요` : ''); }
+  if(id==='aimail') return copy(aiMail(),'요청문과 메일을 복사했어요. 쓰는 AI에 붙여 넣어 주세요');
+  if(id==='aireply') return copy(AI_REPLY,'복사했어요. 내 답과 받은 메일을 채워 주세요');
   if(id==='undo'){ S=JSON.parse(undoTo); save(); toast('되돌렸어요'); render(); if($('#dlg').open) drawDoc(doc); return; }
   if(id.startsWith('band-')){ if(S.band===id.slice(5)) return; const was=JSON.stringify(S); setBand(id.slice(5)); follow(was); }
   else if(id.startsWith('su-')) flip(S.subj, id.slice(3));
