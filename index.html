@@ -59,7 +59,9 @@ svg{display:block;flex:0 0 auto}
 .nav a[aria-current]{background:var(--p-l);color:var(--p-d);font-weight:700}
 .main{width:100%;max-width:880px;margin:0 auto;padding:64px 40px 48px;outline:none}
 .foot{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--sub);line-height:1.7}
-.foot button{color:var(--p-d);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--p-l);text-decoration-thickness:2px}
+.foot .blog{margin-top:4px}
+.foot .blog a{display:inline-block;padding:10px 0}
+.foot button,.foot .blog a{color:var(--p-d);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--p-l);text-decoration-thickness:2px}
 
 /* 제목과 구획 */
 .head{margin-bottom:32px}
@@ -375,6 +377,7 @@ dialog::backdrop{background:var(--scrim)}
     <footer class="foot">
       <p>체크한 것과 쓴 글은 이 기기의 브라우저에만 저장되고 밖으로 보내지 않아요. 함께 쓰는 컴퓨터에서는 다 쓴 뒤에 꼭 지워 주세요. <button type="button" id="reset">기록 지우기</button></p>
       <p id="src" hidden>성취기준: 2022 개정 교육과정(교육부 고시 제2022-33호), 인천광역시교육청 인천형 세계시민교육 성취기준 해설</p>
+      <p class="blog"><a href="https://jincerely.tistory.com/" target="_blank" rel="noopener"><span translate="no">Jincerely</span> 블로그</a></p>
     </footer>
   </main>
 </div>
